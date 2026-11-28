@@ -1,11 +1,13 @@
 "use client";
 
+import { FolderCard } from "@/components/ui/folder-card";
+import { SectionHeader } from "@/components/ui/section-header";
+import { TagChip } from "@/components/ui/status-pill";
 import { useBackToClose, useStepState } from "@/hooks/use-step-state";
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { PictureLibrary } from "@/components/flashcards/picture-library";
 import { BackButton, ChapterThumb, plural, SubjectFolderCard } from "@/components/vault/folder-parts";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
@@ -67,8 +69,8 @@ function FileCard({ m, shown, onDownload, onView }: { m: Material; shown: number
       ) : null}
       <CardHeader className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={kind === "pdf" ? "gold" : "emerald"}>{kind === "pdf" ? "PDF" : "Image"}</Badge>
-          {m.exams.length > 0 ? <Badge variant="outline">{m.exams.join(", ").toUpperCase()}</Badge> : null}
+          <TagChip accent>{kind === "pdf" ? "PDF" : "Image"}</TagChip>
+          {m.exams.length > 0 ? <TagChip>{m.exams.join(", ").toUpperCase()}</TagChip> : null}
         </div>
         <CardTitle className="text-lg">{m.title}</CardTitle>
         {m.description ? <p className="text-sm text-steel-300">{m.description}</p> : null}
@@ -304,7 +306,7 @@ export function MaterialLibrary() {
                       if (only.length === 1 && resourceKind(only[0]) === "pdf" && only[0].download_url && only[0].download_url !== "#") setViewing(only[0]);
                       else go(vault, folder.subject.id, row.id);
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-panel border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                    className="flex w-full items-center justify-between gap-3 rounded-tile border border-steel-700/70 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                   >
                     <span className="flex min-w-0 items-center gap-3">
                       <ChapterThumb path={"cover_path" in row ? row.cover_path : null} />
@@ -388,24 +390,21 @@ export function MaterialLibrary() {
         </section>
       ) : (
         <section aria-label="Vaults" className="space-y-4">
-          <h2 className="text-xl font-bold tracking-tight text-white">Vaults</h2>
+          <SectionHeader as="h2" number="01" label="Knowledge vaults" title="Vaults" />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {VAULT_LIST.map(({ id, label, blurb, Icon }) => {
               const count = countFor(id);
               return (
-                <button
+                <FolderCard
                   key={id}
-                  type="button"
+                  title={label}
+                  description={blurb}
+                  meta={count === 0 ? "Empty" : plural(count, id === "flashcards" ? "card" : "file")}
+                  actionLabel="Open vault"
+                  icon={Icon}
+                  tone={id === "flashcards" || id === "questions" ? "tint" : "plain"}
                   onClick={() => go(id)}
-                  className="group flex flex-col gap-3 rounded-panel border border-steel-700/60 bg-navy-900 p-5 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
-                >
-                  <Icon className="size-8 text-gold-400" aria-hidden />
-                  <div>
-                    <p className="text-lg font-bold text-white group-hover:text-gold-300">{label}</p>
-                    <p className="mt-1 text-xs text-steel-300">{blurb}</p>
-                  </div>
-                  <p className="font-mono text-xs text-steel-300">{count === 0 ? "Empty" : plural(count, id === "flashcards" ? "card" : "file")}</p>
-                </button>
+                />
               );
             })}
           </div>
@@ -414,7 +413,7 @@ export function MaterialLibrary() {
 
       {official.length > 0 && !q ? (
         <section aria-label="Official links" className="space-y-4">
-          <h2 className="text-xl font-bold tracking-tight text-white">Official links</h2>
+          <SectionHeader as="h2" number="02" label="Official links" title="Official links" />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {official.map((m) => (
               <FileCard key={m.id} m={m} shown={shownDownloads(m)} onDownload={() => countDownload(m.id)} onView={() => setViewing(m)} />

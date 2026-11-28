@@ -7,6 +7,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { TagChip } from "@/components/ui/status-pill";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
@@ -136,9 +138,9 @@ function ExamDetailContent() {
       <main className="flex-1 px-4 py-10 md:px-8">
         <div className="mx-auto max-w-5xl space-y-8">
           {/* Hero Banner */}
-          <div className="rounded-panel border border-gold-400/30 bg-navy-900 p-6 md:p-8">
-            <Badge variant="gold" className="mb-3">{exam.code} Examination</Badge>
-            <h1 className="text-balance font-display text-4xl font-bold tracking-tight text-white md:text-5xl">{exam.name}</h1>
+          <div className="relative overflow-hidden rounded-card border border-steel-700/70 bg-navy-900 p-6 shadow-panel md:p-10">
+            <TagChip accent className="mb-4 font-mono uppercase tracking-widest">{exam.code} Examination</TagChip>
+            <h1 className="text-balance font-display text-4xl font-bold uppercase leading-none tracking-tight text-white md:text-6xl">{exam.name}</h1>
             <p className="mt-3 max-w-3xl text-base leading-relaxed text-steel-300 md:text-lg">{exam.description}</p>
             <SyllabusDownload examSlug={examId} examName={examId.toUpperCase()} />
             
@@ -191,11 +193,11 @@ function ExamDetailContent() {
                 <CardTitle className="font-display text-2xl">Marking Scheme</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <div className="rounded-control border border-steel-700/60 bg-navy-950 p-4">
+                <div className="rounded-tile border border-steel-700/70 bg-navy-950 p-4">
                   <div className="text-xs font-semibold uppercase tracking-wide text-steel-500">Official marking rule</div>
                   <div className="mt-2 font-semibold leading-relaxed text-gold-300">{exam.markingScheme}</div>
                 </div>
-                <div className="rounded-control border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-300">
+                <div className="rounded-tile border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-300">
                   ⚡ Negative marking applies to all incorrect choices. Accurate answer selection is essential for clearing cutoffs.
                 </div>
               </CardContent>
@@ -210,15 +212,17 @@ function ExamDetailContent() {
 
           {/* Interactive Mock Test Series */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-white">Available Mock Papers</h2>
-                <p className="text-xs text-steel-300">Practice timed UPSC standard mock examinations for {exam.code}</p>
-              </div>
-              <Link href="/quizzes">
-                <Button variant="outline" size="sm">View All Mocks</Button>
-              </Link>
-            </div>
+            <SectionHeader
+              as="h2"
+              label="Mock series"
+              title="Available Mock Papers"
+              description={`Practice timed UPSC standard mock examinations for ${exam.code}`}
+              action={
+                <Button asChild variant="outline" size="sm" className="rounded-full">
+                  <Link href="/quizzes">View All Mocks</Link>
+                </Button>
+              }
+            />
 
             {loading ? (
               <div className="rounded-control border border-steel-700 bg-navy-900 p-6 text-center text-xs text-steel-400 font-mono">
@@ -236,7 +240,7 @@ function ExamDetailContent() {
                       <CardTitle className="mt-2 text-lg">{mock.title}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="grid grid-cols-3 gap-2 rounded-control border border-steel-700 bg-navy-950 p-3 text-center text-xs">
+                      <div className="grid grid-cols-3 gap-2 rounded-tile border border-steel-700/70 bg-navy-950 p-3 text-center text-xs">
                         <div>
                           <div className="text-steel-500 uppercase font-semibold">Questions</div>
                           <div className="mt-1 font-mono font-bold text-white">{mock.total_questions}</div>
@@ -251,14 +255,14 @@ function ExamDetailContent() {
                         </div>
                       </div>
                       <Link href={`/quizzes/${mock.id}`} className="block">
-                        <Button variant="primary" className="w-full">Start Mock Exam</Button>
+                        <Button variant="action" className="w-full">Start Mock Exam</Button>
                       </Link>
                     </CardContent>
                   </Card>
                 ))}
               </div>
             ) : (
-              <div className="rounded-panel border border-dashed border-steel-700 bg-navy-900/50 p-8 text-center">
+              <div className="rounded-card border border-dashed border-steel-700 bg-navy-900/50 p-8 text-center">
                 <p className="font-bold text-white">No mock tests published yet</p>
                 <p className="mt-1 text-sm text-steel-300">Full papers for {exam.name} will appear here as soon as they go live.</p>
               </div>

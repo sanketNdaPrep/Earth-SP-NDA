@@ -18,7 +18,7 @@ export type BadgeVariant =
 type CoreVariant = "neutral" | "gold" | "emerald" | "danger" | "outline" | "ghost";
 
 const base =
-  "inline-flex items-center gap-1 rounded-control px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider";
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider";
 
 const variants: Record<CoreVariant, string> = {
   neutral: "bg-navy-800 text-steel-300",
