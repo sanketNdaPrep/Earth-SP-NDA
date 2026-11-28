@@ -1,16 +1,16 @@
 import * as React from "react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { StackedSectionsDemo } from "@/components/ui/stacked-sections-demo";
 import { TimelineDemo } from "@/components/ui/timeline-demo";
 import { EntrySchemes, EntrySchemesSkeleton } from "@/components/landing/entry-schemes";
 import { StudyFolders } from "@/components/landing/study-folders";
+import { FeatureShowcase } from "@/components/landing/feature-showcase";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Hero } from "@/components/landing/hero";
 import { HeaderActions } from "@/components/landing/header-actions";
 import { SiteMenu } from "@/components/landing/site-menu";
-import { FEATURE_ITEMS } from "@/lib/landing-content";
 
 export default function Home() {
   return (
@@ -47,11 +47,7 @@ export default function Home() {
         {/* Free Study Material: exam folders and the four vaults, always shown */}
         <section id="study-material" className="border-t border-steel-700 px-4 py-16 md:px-8">
           <div className="mx-auto max-w-6xl">
-            <div className="mb-12 text-center">
-              <Badge variant="gold" className="mb-2">Free Resources</Badge>
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Free Study Material</h2>
-              <p className="mt-2 text-steel-300">Open an exam folder to browse its subjects and chapters, or go straight to a vault.</p>
-            </div>
+            <SectionHeader as="h2" number="01" label="Free resources" title="Free Study Material" description="Open an exam folder to browse its subjects and chapters, or go straight to a vault." className="mb-12" />
             <StudyFolders />
             <div className="mt-8 text-center">
               <Button asChild variant="outline">
@@ -64,36 +60,15 @@ export default function Home() {
         {/* Feature Cards Section */}
         <section id="features" className="px-4 py-16 md:px-8">
           <div className="mx-auto max-w-6xl">
-            <div className="mb-12 text-center">
-              <Badge variant="gold" className="mb-2">Tactical Engine</Badge>
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Engineered for Aspirants</h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {FEATURE_ITEMS.map((item) => {
-                const IconComponent = Icons[item.iconName as keyof typeof Icons] || Icons.shield;
-                return (
-                  <div key={item.id} className="rounded-panel border border-steel-700 bg-navy-900 p-6 shadow-panel">
-                    <div className="mb-4 inline-flex rounded-control border border-steel-700 bg-navy-950 p-3 text-gold-400">
-                      <IconComponent className="size-6" />
-                    </div>
-                    <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                    <p className="mt-2 text-sm text-steel-300">{item.description}</p>
-                  </div>
-                );
-              })}
-            </div>
+            <SectionHeader as="h2" number="02" label="Tactical engine" title="Engineered for Aspirants" className="mb-12" />
+            <FeatureShowcase />
           </div>
         </section>
 
         {/* Exam Categories Section */}
         <section id="exams" className="border-t border-steel-700 bg-navy-900/50 px-4 py-16 md:px-8">
           <div className="mx-auto max-w-6xl">
-            <div className="mb-12 text-center">
-              <Badge variant="outline" className="mb-2">Targeted Schemes</Badge>
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Supported Entry Schemes</h2>
-              <p className="mt-2 text-steel-300">Click any entry scheme to view syllabus details and mock test series.</p>
-            </div>
+            <SectionHeader as="h2" number="03" label="Targeted schemes" title="Supported Entry Schemes" description="Open any entry scheme to see its syllabus details and mock test series." className="mb-12" />
 
             <React.Suspense fallback={<EntrySchemesSkeleton />}>
               <EntrySchemes />

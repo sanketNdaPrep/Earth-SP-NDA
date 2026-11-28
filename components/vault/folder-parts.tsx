@@ -16,7 +16,7 @@ export function SubjectFolderCard({ folder, onOpen, unit = "card" }: { folder: S
     <button
       type="button"
       onClick={onOpen}
-      className="group overflow-hidden rounded-panel border border-steel-700/60 bg-navy-900 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+      className="group overflow-hidden rounded-card border border-steel-700/70 bg-navy-900 text-left shadow-panel transition-colors hover:border-gold-400/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
     >
       <div className="flex aspect-4/3 w-full items-center justify-center bg-navy-950">
         {subject.cover_path ? (
@@ -26,8 +26,8 @@ export function SubjectFolderCard({ folder, onOpen, unit = "card" }: { folder: S
           <Icons.book className="size-10 text-steel-500 transition-colors group-hover:text-gold-400" aria-hidden />
         )}
       </div>
-      <div className="space-y-1 px-3 py-3">
-        <p className="truncate text-sm font-bold text-white group-hover:text-gold-300">{subject.name}</p>
+      <div className="space-y-1 px-4 py-4">
+        <p className="truncate font-display text-lg font-bold text-white group-hover:text-gold-300">{subject.name}</p>
         <p className="font-mono text-xs text-steel-300">
           {folder.count === 0 && folder.chapters.length === 0 ? "Empty" : `${plural(folder.chapters.length, "chapter")}, ${plural(folder.count, unit)}`}
         </p>

@@ -5,7 +5,11 @@ import { useStepState } from "@/hooks/use-step-state";
 import Link from "next/link";
 import { BackButton, ChapterThumb, plural, SubjectFolderCard } from "@/components/vault/folder-parts";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { FolderCard } from "@/components/ui/folder-card";
 import { Icons } from "@/components/ui/icons";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
 import { useTaxonomy } from "@/hooks/use-taxonomy";
 import { EXAMS } from "@/lib/subjects";
@@ -45,6 +49,7 @@ export function StudyFolders() {
   const [entries, setEntries] = React.useState<Entry[] | null>(null);
   const [view, pushView, upView] = useStepState<{ examId: string | null; subjectId: string | null }>({ examId: null, subjectId: null }, "folders");
   const { examId, subjectId } = view;
+  const [vaultOpen, setVaultOpen] = React.useState<Kind | null>(null);
 
   React.useEffect(() => {
     let active = true;
@@ -172,54 +177,71 @@ export function StudyFolders() {
   }
 
   // The top: three exam folders and four vaults, always shown.
+  const activeVault = VAULTS.find((v) => v.id === vaultOpen);
   return (
-    <div className="space-y-10">
-      <div className="space-y-4">
-        <h3 className="text-lg font-bold tracking-tight text-white">By exam</h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {EXAMS.map((e) => {
+    <div className="space-y-14">
+      <div className="space-y-5">
+        <SectionHeader as="h3" label="By exam folders" title="Pick your exam" description="Each folder holds the subjects and chapters for one entry scheme." />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+          {EXAMS.map((e, i) => {
             const subjects = taxonomy.subjects.filter((s) => s.name !== "Unsorted" && subjectInExam(s, entries, e.id)).length;
             const total = entries.filter((x) => itemInExam(x.exams, e.id)).length;
             return (
-              <button
+              <FolderCard
                 key={e.id}
-                type="button"
+                title={e.name}
+                description={total === 0 ? "Nothing added yet." : `${plural(subjects, "subject")} and ${plural(total, "item")} ready to open.`}
+                meta={total === 0 ? "Empty" : plural(subjects, "subject")}
+                tone={i === 1 ? "tint" : "plain"}
+                icon={Icons.shield}
                 onClick={() => open(e.id)}
-                className="group flex items-center gap-4 rounded-panel border border-steel-700/60 bg-navy-900 p-5 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
-              >
-                <Icons.shield className="size-8 shrink-0 text-gold-400" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-lg font-bold text-white group-hover:text-gold-300">{e.name}</span>
-                  <span className="block font-mono text-xs text-steel-300">{total === 0 ? "Empty" : `${plural(subjects, "subject")}, ${plural(total, "item")}`}</span>
-                </span>
-              </button>
+              />
             );
           })}
         </div>
       </div>
 
-      <div className="space-y-4">
-        <h3 className="text-lg font-bold tracking-tight text-white">Vaults</h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {VAULTS.map(({ id, label, blurb, Icon, noun }) => {
-            const count = entries.filter((x) => x.kind === id).length;
-            return (
-              <Link
-                key={id}
-                href={`/study-material?vault=${id}`}
-                className="group flex flex-col gap-3 rounded-panel border border-steel-700/60 bg-navy-900 p-5 transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
-              >
-                <Icon className="size-8 text-gold-400" aria-hidden />
-                <div>
-                  <p className="text-lg font-bold text-white group-hover:text-gold-300">{label}</p>
-                  <p className="mt-1 text-xs text-steel-300">{blurb}</p>
-                </div>
-                <p className="font-mono text-xs text-steel-300">{count === 0 ? "Empty" : plural(count, noun)}</p>
-              </Link>
-            );
-          })}
+      <div className="space-y-5">
+        <SectionHeader as="h3" label="Quick-access vaults" title="Go straight to a vault" description="Notes, flashcards, formulas and question papers, across every exam." />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {VAULTS.map(({ id, label, blurb, Icon }) => (
+            <FolderCard key={id} size="sm" title={label} description={blurb} icon={Icon} onClick={() => setVaultOpen(id)} />
+          ))}
         </div>
       </div>
+
+      <Dialog open={vaultOpen !== null} onOpenChange={(o) => !o && setVaultOpen(null)}>
+        {activeVault ? (
+          <DialogContent
+            title={activeVault.label}
+            description={`${activeVault.blurb}. ${
+              entries.filter((x) => x.kind === activeVault.id).length === 0
+                ? "Nothing has been added yet."
+                : `${plural(entries.filter((x) => x.kind === activeVault.id).length, activeVault.noun)} in total.`
+            }`}
+          >
+            <ul className="list-none space-y-2 p-0">
+              {EXAMS.map((e) => {
+                const n = entries.filter((x) => x.kind === activeVault.id && itemInExam(x.exams, e.id)).length;
+                return (
+                  <li key={e.id}>
+                    <Link
+                      href={`/study-material?vault=${activeVault.id}&exam=${e.id}`}
+                      className="flex items-center justify-between gap-3 rounded-tile border border-steel-700 bg-navy-950 px-4 py-3 transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                    >
+                      <span className="font-display text-lg font-bold text-white">{e.name}</span>
+                      <span className="font-mono text-xs uppercase tracking-widest text-gold-300">{n === 0 ? "Empty" : plural(n, activeVault.noun)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <Button asChild variant="action" className="mt-6 w-full">
+              <Link href={`/study-material?vault=${activeVault.id}`}>Open all {activeVault.label}</Link>
+            </Button>
+          </DialogContent>
+        ) : null}
+      </Dialog>
     </div>
   );
 }

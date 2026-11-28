@@ -72,24 +72,25 @@ export async function EntrySchemes() {
 
   return (
     <ul className="grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-3">
-      {subjects.map((subject) => {
+      {subjects.map((subject, index) => {
         const info = FACTS[subject.slug];
         const page = subjectHref(subject.slug);
         return (
           <li key={subject.id} className="flex">
-            <div className="flex w-full flex-col rounded-panel border border-steel-700 bg-navy-900 p-6 shadow-panel transition-colors duration-(--duration-base) ease-(--ease-standard) hover:border-gold-400/60 sm:p-7">
-              <div>
-                <span className="inline-block rounded-control bg-navy-800 px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wide text-gold-300">{subject.code}</span>
+            <div className="flex w-full flex-col rounded-card border border-steel-700/70 bg-navy-900 p-6 shadow-panel transition-colors duration-(--duration-base) ease-(--ease-standard) hover:border-gold-400/60 sm:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-block rounded-full bg-gold-400/15 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">{subject.code}</span>
+                <span className="font-mono text-xs font-semibold tracking-widest text-steel-500">{String(index + 1).padStart(2, "0")}</span>
               </div>
-              <h3 className="mt-4 text-balance font-display text-3xl font-bold leading-tight text-white">{subject.name}</h3>
+              <h3 className="mt-4 text-balance font-display text-3xl font-bold uppercase leading-tight tracking-tight text-white">{subject.name}</h3>
               {info ? <p className="mt-1 text-sm text-steel-500">Conducted by {info.body}</p> : null}
               <p className="mt-2 text-pretty text-base leading-relaxed text-steel-300">{subject.description}</p>
 
               {info ? (
                 <dl className="mt-5 grid grid-cols-2 gap-2.5">
                   {info.facts.map((fact) => (
-                    <div key={fact.label} className="rounded-control border border-navy-800 bg-navy-950 p-3">
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-steel-500">{fact.label}</dt>
+                    <div key={fact.label} className="rounded-tile border border-steel-700/70 bg-navy-950 p-3">
+                      <dt className="font-mono text-xs font-semibold uppercase tracking-widest text-steel-500">{fact.label}</dt>
                       <dd className="mt-1 text-base font-semibold text-white">{fact.value}</dd>
                     </div>
                   ))}
@@ -97,10 +98,10 @@ export async function EntrySchemes() {
               ) : null}
 
               <div className="mt-auto grid grid-cols-2 gap-2.5 pt-6">
-                <Button asChild variant="primary" className="w-full">
+                <Button asChild variant="action" className="w-full">
                   <Link href={page}>Open folder</Link>
                 </Button>
-                <Button asChild variant="outline" className="w-full">
+                <Button asChild variant="outline" className="w-full rounded-full">
                   <Link href={`${page}?view=syllabus#syllabus`}>View syllabus</Link>
                 </Button>
               </div>
@@ -116,7 +117,7 @@ export function EntrySchemesSkeleton() {
   return (
     <div aria-hidden="true" className="grid grid-cols-1 gap-6 md:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-52 rounded-panel border border-steel-700 bg-navy-900 motion-safe:animate-pulse" />
+        <div key={i} className="h-52 rounded-card border border-steel-700 bg-navy-900 motion-safe:animate-pulse" />
       ))}
     </div>
   );
