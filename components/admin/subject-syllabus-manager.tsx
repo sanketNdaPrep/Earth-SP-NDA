@@ -133,7 +133,7 @@ export function SubjectSyllabusManager() {
               aria-selected={exam === e.id}
               onClick={() => setExam(e.id)}
               className={cn(
-                "h-10 rounded-control border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400",
+                "h-10 rounded-tile border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400",
                 exam === e.id ? "border-gold-400 bg-gold-400 text-navy-950" : "border-steel-700 bg-navy-950 text-steel-100 hover:border-steel-500",
               )}
             >
@@ -151,7 +151,7 @@ export function SubjectSyllabusManager() {
           {rows.map((s) => {
             const f = fileFor(s.id);
             return (
-              <li key={s.id} className="space-y-2 rounded-control border border-steel-700/60 bg-navy-950 p-3">
+              <li key={s.id} className="space-y-2 rounded-tile border border-steel-700/60 bg-navy-950 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold text-white">{s.name}</p>
                   <span className="text-xs text-steel-300">{f ? "Syllabus uploaded" : "No syllabus yet"}</span>

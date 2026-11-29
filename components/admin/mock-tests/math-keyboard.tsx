@@ -15,7 +15,7 @@ interface Props {
 }
 
 const KEY =
-  "inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-control border border-steel-700 bg-navy-950 px-2 text-sm text-steel-100 " +
+  "inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-tile border border-steel-700 bg-navy-950 px-2 text-sm text-steel-100 " +
   "transition-colors duration-(--duration-base) ease-(--ease-standard) hover:border-gold-400 active:bg-navy-800 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40";
 
@@ -27,7 +27,7 @@ export function MathKeyboard({ target, value, onInsert, onStep }: Props) {
   const keep = (e: React.SyntheticEvent) => e.preventDefault();
 
   return (
-    <div role="group" aria-label="Maths keyboard" className="sticky bottom-0 z-10 space-y-2 rounded-control border border-steel-700 bg-navy-900 p-2 shadow-lg">
+    <div role="group" aria-label="Maths keyboard" className="sticky bottom-0 z-10 space-y-2 rounded-tile border border-steel-700 bg-navy-900 p-2 shadow-lg">
       <div className="max-h-24 overflow-auto rounded-control bg-navy-950 px-3 py-2 text-sm text-white" aria-live="polite">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-steel-500">How {target} looks</p>
         {value.trim() ? <MathText text={value} /> : <span className="text-steel-500">Nothing typed yet.</span>}

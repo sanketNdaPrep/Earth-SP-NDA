@@ -107,7 +107,7 @@ export function SyllabusManager() {
         {!rows && !loadError ? <p className="text-xs text-steel-300">Loading...</p> : null}
         <ul className="space-y-3">
           {(rows ?? []).map((row) => (
-            <li key={row.id} className="space-y-2 rounded-control border border-steel-700/60 bg-navy-950 p-3">
+            <li key={row.id} className="space-y-2 rounded-tile border border-steel-700/60 bg-navy-950 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-white">{row.name}</p>
                 <span className="font-mono text-xs text-steel-300">{row.syllabus_path ? "Syllabus uploaded" : "No syllabus yet"}</span>

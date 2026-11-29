@@ -22,9 +22,9 @@ export function CoverEditor({ label, coverPath, busy, onChange }: CoverEditorPro
     <div className="flex items-center gap-2">
       {coverPath ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={subjectCoverUrl(coverPath)} alt="" className="size-10 shrink-0 rounded-control border border-steel-700 object-cover" />
+        <img src={subjectCoverUrl(coverPath)} alt="" className="size-10 shrink-0 rounded-tile border border-steel-700 object-cover" />
       ) : (
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-dashed border-steel-700 text-steel-500">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile border border-dashed border-steel-700 text-steel-500">
           <Icons.book className="size-4" aria-hidden />
         </span>
       )}

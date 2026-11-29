@@ -30,7 +30,7 @@ function filedLabel(deck: Deck, tax: { subjects: { id: string; name: string }[];
 
 const EMPTY_FORM: FormState = { title: "", filing: emptyFiling(), description: "", cards: "" };
 const inputClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
 const labelClass = "block text-xs font-semibold uppercase tracking-wider text-steel-300";
 
 export default function AdminFlashcardsPage() {
@@ -250,7 +250,7 @@ export default function AdminFlashcardsPage() {
           {!decks && !loadError ? <p className="text-xs text-steel-300">Loading decks...</p> : null}
           {decks && decks.length === 0 ? <p className="text-xs text-steel-300">No decks yet. Add the first one above.</p> : null}
           {decks && decks.length > 0 ? (
-            <ul className="divide-y divide-steel-700/50 overflow-hidden rounded-panel border border-steel-700/60">
+            <ul className="divide-y divide-steel-700/50 overflow-hidden rounded-card border border-steel-700/60">
               {decks.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-4 px-4 transition-colors duration-(--duration-base) even:bg-steel-100/2 hover:bg-gold-400/6">
                   <div className="min-w-0">

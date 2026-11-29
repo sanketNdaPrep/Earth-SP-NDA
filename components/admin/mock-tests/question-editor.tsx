@@ -15,7 +15,7 @@ import { questionProblems, TAG_MAX, type BuilderQuestion } from "@/lib/test-ques
 import { cn } from "@/lib/utils";
 
 const AREA =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
   "transition-colors duration-(--duration-base) ease-(--ease-standard) " +
   "focus-visible:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40";
 
@@ -78,7 +78,7 @@ export function QuestionEditor({ index, total, question: q, open, onToggle, onCh
     );
 
   return (
-    <li className={cn("rounded-control border bg-navy-950", problems.length > 0 || q.flags.length > 0 ? "border-gold-400/40" : "border-steel-700/60")}>
+    <li className={cn("rounded-tile border bg-navy-950", problems.length > 0 || q.flags.length > 0 ? "border-gold-400/40" : "border-steel-700/60")}>
       <div className="flex items-start gap-3 p-3">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy-800 font-mono text-xs font-bold text-gold-300">{index + 1}</span>
         <button
@@ -108,7 +108,7 @@ export function QuestionEditor({ index, total, question: q, open, onToggle, onCh
       {open ? (
         <div id={`${id}-body`} className="space-y-4 border-t border-steel-700/60 p-3">
           {q.flags.length > 0 ? (
-            <ul className="space-y-1 rounded-control border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
+            <ul className="space-y-1 rounded-tile border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
               {q.flags.map((flag) => (
                 <li key={flag}>{flag}</li>
               ))}
@@ -154,7 +154,7 @@ export function QuestionEditor({ index, total, question: q, open, onToggle, onCh
                         <label
                           key={letter}
                           className={cn(
-                            "flex h-10 min-w-12 cursor-pointer items-center justify-center rounded-control border px-4 text-sm font-semibold",
+                            "flex h-10 min-w-12 cursor-pointer items-center justify-center rounded-tile border px-4 text-sm font-semibold",
                             q.correct === letter ? "border-emerald-400 bg-emerald-400/10 text-emerald-300" : "border-steel-700 text-steel-300 hover:border-steel-500",
                           )}
                         >
@@ -214,7 +214,7 @@ function StudentPreview({ q, number, pdfFile }: { q: BuilderQuestion; number: nu
         </label>
       ) : null}
       <div className={cn("grid grid-cols-1 gap-3", shown && "lg:grid-cols-2")}>
-        <div className="min-w-0 space-y-3 rounded-control border border-steel-700/60 bg-navy-900 p-4">
+        <div className="min-w-0 space-y-3 rounded-tile border border-steel-700/60 bg-navy-900 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-steel-500">Question {number}</p>
           <div className="text-sm font-medium text-white">{q.text ? <MathText text={q.text} /> : "(no question text)"}</div>
           <ul className="space-y-2">
@@ -222,7 +222,7 @@ function StudentPreview({ q, number, pdfFile }: { q: BuilderQuestion; number: nu
               <li
                 key={letter}
                 className={cn(
-                  "flex gap-3 rounded-control border p-3 text-sm",
+                  "flex gap-3 rounded-tile border p-3 text-sm",
                   q.correct === letter ? "border-emerald-400/60 bg-emerald-400/10 text-emerald-200" : "border-steel-700 text-steel-100",
                 )}
               >

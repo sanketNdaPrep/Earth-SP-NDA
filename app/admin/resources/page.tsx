@@ -52,7 +52,7 @@ import { Notice } from "@/components/ui/notice";
 type Message = { type: "success" | "error"; text: string } | null;
 
 const textareaClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
   "focus-visible:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40";
 
 export default function AdminResourcesPage() {
@@ -464,7 +464,7 @@ export default function AdminResourcesPage() {
                     </div>
 
                     {movingId === row.id ? (
-                      <div className="w-full space-y-4 rounded-control border border-steel-700/60 bg-navy-950 p-4 sm:basis-full">
+                      <div className="w-full space-y-4 rounded-tile border border-steel-700/60 bg-navy-950 p-4 sm:basis-full">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <div className="space-y-1.5">
                             <Label htmlFor={`mv-vault-${row.id}`}>Vault</Label>
@@ -645,7 +645,7 @@ export default function AdminResourcesPage() {
                     type="button"
                     onClick={() => toggleOpen(section.key)}
                     aria-expanded={!closed.has(section.key)}
-                    className="flex w-full items-center justify-between gap-3 rounded-control border border-steel-700/60 bg-navy-900 px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                    className="flex w-full items-center justify-between gap-3 rounded-tile border border-steel-700/60 bg-navy-900 px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                   >
                     <span className="flex items-center gap-2 text-base font-bold text-white">
                       <Icons.chevronRight className={cn("size-4 transition-transform", !closed.has(section.key) && "rotate-90")} aria-hidden />
@@ -671,7 +671,7 @@ export default function AdminResourcesPage() {
                             </label>
                           </div>
                           {!closed.has(group.key) ? (
-                            <ul className="divide-y divide-steel-700/40 overflow-hidden rounded-panel border border-steel-700/60">
+                            <ul className="divide-y divide-steel-700/40 overflow-hidden rounded-card border border-steel-700/60">
                               {group.rows.map((row) => renderRow(row))}
                             </ul>
                           ) : null}

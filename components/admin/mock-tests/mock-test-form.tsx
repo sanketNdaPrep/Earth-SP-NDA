@@ -557,8 +557,8 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
     return (
       <SkeletonGroup label="Loading the mock test form" className="space-y-6">
         <Skeleton className="h-10 w-72 rounded-control" />
-        <Skeleton className="h-56 w-full rounded-panel" />
-        <Skeleton className="h-72 w-full rounded-panel" />
+        <Skeleton className="h-56 w-full rounded-card" />
+        <Skeleton className="h-72 w-full rounded-card" />
       </SkeletonGroup>
     );
   }
@@ -597,7 +597,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
       </div>
 
       {!linksReady ? (
-        <p className="rounded-control border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
+        <p className="rounded-tile border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
           Questions cannot be attached yet. Run migration 006 in Supabase (SQL Editor), then reload this page.
         </p>
       ) : null}
@@ -652,7 +652,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
             </Select>
           </div>
           {kind !== "mock" ? (
-            <div className="space-y-2 rounded-control border border-steel-700/60 bg-navy-950 p-3">
+            <div className="space-y-2 rounded-tile border border-steel-700/60 bg-navy-950 p-3">
               <p className="text-xs text-steel-300">
                 {kind === "subject" ? "Pick the subject this test is for." : "Pick the subject and chapter this test is for."} Type a new one if it is not in the list.
               </p>
@@ -698,7 +698,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
               <p className="text-xs text-steel-500">Optional. Shown to students beside their score.</p>
             </div>
           </div>
-          <label htmlFor="mt-published" className="flex cursor-pointer items-start gap-3 rounded-control border border-steel-700/60 bg-navy-950 p-3">
+          <label htmlFor="mt-published" className="flex cursor-pointer items-start gap-3 rounded-tile border border-steel-700/60 bg-navy-950 p-3">
             <input
               id="mt-published"
               type="checkbox"
@@ -731,7 +731,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
           </div>
 
           {pendingPdf ? (
-            <div role="group" aria-label="What to do with this PDF" className="space-y-3 rounded-control border border-gold-400/40 bg-gold-400/5 p-4">
+            <div role="group" aria-label="What to do with this PDF" className="space-y-3 rounded-tile border border-gold-400/40 bg-gold-400/5 p-4">
               <p className="text-sm font-semibold text-white">
                 {pendingPdf.questions.length} questions were read from {pendingPdf.file.name}. This test already has {attached.length}. What should happen?
               </p>
@@ -808,7 +808,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
               ) : null}
               {results && results.length > 0 ? (
                 <>
-                  <ul className="divide-y divide-steel-700/40 rounded-control border border-steel-700/60 bg-navy-950">
+                  <ul className="divide-y divide-steel-700/40 rounded-tile border border-steel-700/60 bg-navy-950">
                     {results.map((q) => {
                       const isAdded = attachedIds.has(q.id);
                       return (
@@ -845,11 +845,11 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
         </CardHeader>
         <CardContent className="space-y-3">
           {pdfFile ? (
-            <p className="rounded-control border border-steel-700/60 bg-navy-950 p-3 text-xs text-steel-300">
+            <p className="rounded-tile border border-steel-700/60 bg-navy-950 p-3 text-xs text-steel-300">
               From <span className="font-semibold text-white">{pdfFile.name}</span>. This PDF is saved with the test and students can download it as it is.
             </p>
           ) : sourcePdf ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-steel-700/60 bg-navy-950 p-3 text-xs text-steel-300">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-tile border border-steel-700/60 bg-navy-950 p-3 text-xs text-steel-300">
               <p>This test has its original PDF saved. Uploading another PDF replaces it.</p>
               {editing && missingExplanations > 0 ? (
                 <Button type="button" variant="outline" size="sm" loading={rereading} disabled={rereading} onClick={() => void rereadExplanations()}>
@@ -859,14 +859,14 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
             </div>
           ) : null}
           {pdfWarnings.length > 0 ? (
-            <ul className="space-y-1 rounded-control border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
+            <ul className="space-y-1 rounded-tile border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
               {pdfWarnings.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>
           ) : null}
           {attached.length === 0 ? (
-            <p className="rounded-control border border-dashed border-steel-700 p-6 text-center text-sm text-steel-300">No questions yet. Upload a PDF, type one, or pick from the bank above.</p>
+            <p className="rounded-tile border border-dashed border-steel-700 p-6 text-center text-sm text-steel-300">No questions yet. Upload a PDF, type one, or pick from the bank above.</p>
           ) : (
             <ol className="space-y-2">
               {attached.map((q, i) => (
@@ -894,7 +894,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
         <p className="text-xs text-steel-300" aria-live="polite">
           {blocked ? `Not ready: ${blocked}` : "Ready to save."}
         </p>
-        <Button type="submit" size="lg" loading={saving} className="w-full sm:w-auto sm:min-w-56">
+        <Button type="submit" variant="action" size="lg" loading={saving} className="w-full sm:w-auto sm:min-w-56">
           {saving ? (
             "Saving..."
           ) : (

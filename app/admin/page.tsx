@@ -40,7 +40,7 @@ export default function AdminOverviewPage() {
       <ApprovalsPanel />
 
       {state.status === "error" ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
           <span>Student numbers could not be loaded: {state.message}</span>
           <Button variant="outline" size="sm" onClick={retry}>Try again</Button>
         </div>
@@ -49,9 +49,9 @@ export default function AdminOverviewPage() {
       {/* Enrolled students by target exam */}
       {state.status === "loading" ? (
         <SkeletonGroup label="Loading enrolment numbers" className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <Skeleton className="h-32 rounded-panel" />
-          <Skeleton className="h-32 rounded-panel" />
-          <Skeleton className="h-32 rounded-panel" />
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="h-32 rounded-card" />
         </SkeletonGroup>
       ) : null}
       {ready ? (

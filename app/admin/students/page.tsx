@@ -27,7 +27,7 @@ export default function AdminStudentsPage() {
       </div>
 
       {state.status === "error" ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
           <span>The roster could not be loaded: {state.message}</span>
           <Button variant="outline" size="sm" onClick={retry}>Try again</Button>
         </div>
@@ -43,7 +43,7 @@ export default function AdminStudentsPage() {
               placeholder="Search candidates by name or email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-xs text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none sm:w-64"
+              className="w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-xs text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none sm:w-64"
             />
           </div>
           <div role="group" aria-label="Filter by target exam" className="flex flex-wrap gap-2">
@@ -55,7 +55,7 @@ export default function AdminStudentsPage() {
                   type="button"
                   aria-pressed={exam === option}
                   onClick={() => setExam(option)}
-                  className={`rounded-control border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-gold-400 ${
+                  className={`rounded-tile border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-gold-400 ${
                     exam === option ? "border-gold-400 bg-gold-400 text-navy-950" : "border-steel-700 text-steel-300 hover:text-white"
                   }`}
                 >

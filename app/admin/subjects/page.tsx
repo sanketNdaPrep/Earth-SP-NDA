@@ -25,7 +25,7 @@ interface FormState {
 const EMPTY_FORM: FormState = { name: "", code: "", description: "", icon_name: "shield", sort_order: "0" };
 
 const inputClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
 const labelClass = "block text-xs font-semibold uppercase tracking-wider text-steel-300";
 
 function SubjectIcon({ name, className }: { name: string; className?: string }) {
@@ -210,7 +210,7 @@ export default function AdminSubjectsPage() {
               <div className="space-y-1">
                 <label htmlFor="subject-icon" className={labelClass}>Icon</label>
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-steel-700 bg-navy-950 text-gold-400">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile border border-steel-700 bg-navy-950 text-gold-400">
                     <SubjectIcon name={form.icon_name} className="size-5" />
                   </span>
                   <Select id="subject-icon" value={form.icon_name} onChange={(e) => setField("icon_name", e.target.value)}>
@@ -253,11 +253,11 @@ export default function AdminSubjectsPage() {
           {!subjects && !loadError ? <p className="text-xs text-steel-300">Loading subjects...</p> : null}
           {subjects && subjects.length === 0 ? <p className="text-xs text-steel-300">No subjects yet. Add the first one above.</p> : null}
           {subjects && subjects.length > 0 ? (
-            <ul className="divide-y divide-steel-700/50 overflow-hidden rounded-panel border border-steel-700/60">
+            <ul className="divide-y divide-steel-700/50 overflow-hidden rounded-card border border-steel-700/60">
               {subjects.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-4 px-4 transition-colors duration-(--duration-base) even:bg-steel-100/2 hover:bg-gold-400/6">
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-control border border-steel-700 bg-navy-950 text-gold-400">
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-tile border border-steel-700 bg-navy-950 text-gold-400">
                       <SubjectIcon name={s.icon_name} className="size-5" />
                     </span>
                     <div className="min-w-0">

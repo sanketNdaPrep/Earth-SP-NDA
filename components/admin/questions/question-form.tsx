@@ -34,7 +34,7 @@ const EMPTY_OPTIONS: Options = { A: "", B: "", C: "", D: "" };
 const GROUPS = Object.keys(TAXONOMY);
 
 const textareaClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
   "focus-visible:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40";
 
 /** The exam stream a stored topic belongs to. */
@@ -318,8 +318,8 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
     return (
       <SkeletonGroup label="Loading the question form" className="space-y-6">
         <Skeleton className="h-10 w-72 rounded-control" />
-        <Skeleton className="h-40 w-full rounded-panel" />
-        <Skeleton className="h-64 w-full rounded-panel" />
+        <Skeleton className="h-40 w-full rounded-card" />
+        <Skeleton className="h-64 w-full rounded-card" />
       </SkeletonGroup>
     );
   }
@@ -433,7 +433,7 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
             <p className="text-xs text-steel-500">Cadets see this question inside the chosen module.</p>
           </div>
           {!topicSupported ? (
-            <p className="rounded-control border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
+            <p className="rounded-tile border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
               Topics are not stored yet. Run migration 005 in Supabase to turn this on; everything else saves normally.
             </p>
           ) : null}
@@ -446,7 +446,7 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
           <CardDescription>Use the symbols below. The practice screen shows plain text, so avoid LaTeX.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div role="group" aria-label="Math symbols" className="flex flex-wrap items-center gap-1.5 rounded-control border border-steel-700/60 bg-navy-950 p-2">
+          <div role="group" aria-label="Math symbols" className="flex flex-wrap items-center gap-1.5 rounded-tile border border-steel-700/60 bg-navy-950 p-2">
             <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-steel-500">Math Symbols</span>
             {SYMBOLS.map((symbol) => (
               <button
@@ -455,7 +455,7 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
                 aria-label={`Insert ${symbol}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertSymbol(symbol)}
-                className="flex size-8 items-center justify-center rounded-control border border-steel-700 bg-navy-900 font-mono text-sm text-gold-300 transition-colors hover:border-gold-400 hover:bg-navy-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40"
+                className="flex size-8 items-center justify-center rounded-tile border border-steel-700 bg-navy-900 font-mono text-sm text-gold-300 transition-colors hover:border-gold-400 hover:bg-navy-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40"
               >
                 {symbol}
               </button>
@@ -497,8 +497,8 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
                   key={opt}
                   className={
                     isCorrect
-                      ? "flex items-center gap-3 rounded-control border border-emerald-400/50 bg-emerald-400/5 p-2 pr-3"
-                      : "flex items-center gap-3 rounded-control border border-steel-700/60 bg-navy-950 p-2 pr-3"
+                      ? "flex items-center gap-3 rounded-tile border border-emerald-400/50 bg-emerald-400/5 p-2 pr-3"
+                      : "flex items-center gap-3 rounded-tile border border-steel-700/60 bg-navy-950 p-2 pr-3"
                   }
                 >
                   <input
@@ -557,7 +557,7 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
       </Card>
 
       {warnings.length > 0 ? (
-        <ul className="space-y-1 rounded-control border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
+        <ul className="space-y-1 rounded-tile border border-gold-400/30 bg-gold-400/5 p-3 text-xs text-gold-300">
           {warnings.map((w) => (
             <li key={w.id}>
               <span className="font-semibold">{w.label}:</span> {w.hint}
@@ -571,7 +571,7 @@ export function QuestionForm({ questionId }: QuestionFormProps) {
           {blocking ? `Not ready: ${blocking}` : "Ready to save."}
           {!editing && savedCount > 0 ? ` ${savedCount} published in this session.` : ""}
         </p>
-        <Button type="submit" size="lg" loading={saving} className="w-full sm:w-auto sm:min-w-56">
+        <Button type="submit" variant="action" size="lg" loading={saving} className="w-full sm:w-auto sm:min-w-56">
           {saving ? (
             editing ? "Saving..." : "Publishing..."
           ) : (

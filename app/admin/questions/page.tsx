@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -96,7 +97,7 @@ function QuestionCardView({
           </div>
         </div>
 
-        <p className="whitespace-pre-wrap text-lg leading-relaxed text-white">
+        <p className="whitespace-pre-wrap text-lg font-semibold leading-relaxed text-white">
           <MathText text={question.question_text} />
         </p>
 
@@ -108,15 +109,15 @@ function QuestionCardView({
                 key={opt}
                 className={
                   isCorrect
-                    ? "flex items-center gap-3 rounded-control border border-emerald-400 bg-emerald-400/10 p-3"
-                    : "flex items-center gap-3 rounded-control border border-steel-700 bg-navy-950 p-3"
+                    ? "flex items-center gap-3 rounded-tile border border-gold-400 bg-gold-400/10 p-3.5"
+                    : "flex items-center gap-3 rounded-tile border border-steel-700 bg-navy-950 p-3.5"
                 }
               >
                 <span
                   aria-hidden="true"
                   className={
                     isCorrect
-                      ? "flex size-7 shrink-0 items-center justify-center rounded-full border border-emerald-400 bg-emerald-400 font-mono text-xs font-bold text-navy-950"
+                      ? "flex size-7 shrink-0 items-center justify-center rounded-full border border-gold-400 bg-gold-400 font-mono text-xs font-bold text-navy-950"
                       : "flex size-7 shrink-0 items-center justify-center rounded-full border border-steel-700 font-mono text-xs font-bold text-steel-300"
                   }
                 >
@@ -126,9 +127,9 @@ function QuestionCardView({
                   <MathText text={optionText(question, opt)} />
                 </span>
                 {isCorrect ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-300">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold-400/15 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">
                     <Icons.checkCircle className="size-4" />
-                    Correct answer
+                    Correct
                   </span>
                 ) : null}
               </li>
@@ -137,7 +138,7 @@ function QuestionCardView({
         </ul>
 
         {steps.length > 0 ? (
-          <details className="rounded-control border border-steel-700/60 bg-navy-950 p-3 text-sm text-steel-300">
+          <details className="rounded-tile border border-steel-700/60 bg-navy-950 p-3 text-sm text-steel-300">
             <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-gold-300">Solution</summary>
             <div className="mt-2 space-y-1">
               {steps.map((line, i) => (
@@ -345,7 +346,7 @@ function PracticeBank() {
       {rows === null && !error ? (
         <SkeletonGroup label="Loading questions" className="space-y-4">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-64 w-full rounded-panel" />
+            <Skeleton key={i} className="h-64 w-full rounded-card" />
           ))}
         </SkeletonGroup>
       ) : null}
@@ -357,7 +358,7 @@ function PracticeBank() {
             <p className="mx-auto max-w-md text-sm text-steel-300">
               Your question bank is empty. Add the first question and it appears here, ready for cadets to practise.
             </p>
-            <Button asChild variant="primary" size="lg">
+            <Button asChild variant="action" size="lg">
               <Link href="/admin/questions/new">
                 <Icons.plus className="size-4" />
                 Create your first question
@@ -425,23 +426,25 @@ function QuestionBank() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Question Seeding Portal</p>
-          <h1 className="text-balance text-3xl font-bold tracking-tight text-white">Question Bank</h1>
-          <p className="mt-1 text-sm text-steel-300">{TAB_NOTE[tab]}</p>
-        </div>
-        <Button asChild variant="primary">
-          <Link href={tab === "practice" ? "/admin/questions/new" : `/admin/mock-tests/new?kind=${tab}`}>
-            <Icons.plus className="size-4" />
-            {tab === "practice" ? "Add Questions" : "Add a Test"}
-          </Link>
-        </Button>
-      </div>
+      <SectionHeader
+        as="h1"
+        number="04"
+        label="Knowledge vaults"
+        title="Question Bank"
+        description={TAB_NOTE[tab]}
+        action={
+          <Button asChild variant="action" size="lg">
+            <Link href={tab === "practice" ? "/admin/questions/new" : `/admin/mock-tests/new?kind=${tab}`}>
+              <Icons.plus className="size-4" />
+              {tab === "practice" ? "Add Questions" : "Create Test"}
+            </Link>
+          </Button>
+        }
+      />
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Question bank sections">
         {tabs.map((t) => (
-          <Button key={t.id} type="button" role="tab" id={`bank-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="bank-panel" size="sm" variant={tab === t.id ? "primary" : "outline"} onClick={() => setTab(t.id)}>
+          <Button key={t.id} type="button" role="tab" id={`bank-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="bank-panel" size="sm" className="rounded-full" variant={tab === t.id ? "primary" : "outline"} onClick={() => setTab(t.id)}>
             {t.label}
           </Button>
         ))}

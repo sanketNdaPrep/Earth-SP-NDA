@@ -12,7 +12,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { Notice } from "@/components/ui/notice";
 
 const inputClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
 
 /** Add, rename, reorder and delete the chapters of one subject. */
 export function ChaptersManager({ subjectId, subjectName }: { subjectId: string; subjectName: string }) {
@@ -187,7 +187,7 @@ export function ChaptersManager({ subjectId, subjectName }: { subjectId: string;
   };
 
   return (
-    <div className="w-full space-y-3 rounded-control border border-steel-700/60 bg-navy-950 p-4">
+    <div className="w-full space-y-3 rounded-tile border border-steel-700/60 bg-navy-950 p-4">
       <p className="font-mono text-xs font-semibold uppercase tracking-wider text-gold-300">Chapters in {subjectName}</p>
 
       {loadError ? <Notice kind="error" reveal={false} title="Could not load">{loadError}</Notice> : null}
@@ -209,7 +209,7 @@ export function ChaptersManager({ subjectId, subjectName }: { subjectId: string;
       ) : null}
 
       {list.length > 0 ? (
-        <ul className="divide-y divide-steel-700/40 overflow-hidden rounded-panel border border-steel-700/60">
+        <ul className="divide-y divide-steel-700/40 overflow-hidden rounded-card border border-steel-700/60">
           {list.map((c, i) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2 px-4 transition-colors duration-(--duration-base) even:bg-steel-100/2 hover:bg-gold-400/6">
               {editingId === c.id ? (

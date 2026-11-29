@@ -65,7 +65,7 @@ function FolderCard({ name, detail, cover, onOpen }: { name: string; detail: str
     <button
       type="button"
       onClick={onOpen}
-      className="group w-full overflow-hidden rounded-panel border border-steel-700/60 bg-navy-900 text-left transition-colors hover:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40"
+      className="group w-full overflow-hidden rounded-card border border-steel-700/60 bg-navy-900 text-left transition-colors hover:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40"
     >
       <div className="flex aspect-4/3 w-full items-center justify-center bg-navy-950">
         {cover ? (
@@ -243,7 +243,7 @@ export function TestList({ kind }: { kind: TestKind }) {
                 <DeleteTests tests={[test]} busy={busy} onConfirm={() => void removeTests([test])} label="Delete" />
               </div>
             </div>
-            <dl className="grid grid-cols-3 gap-3 rounded-control border border-steel-700/60 bg-navy-950 p-3 sm:grid-cols-5 sm:max-w-2xl">
+            <dl className="grid grid-cols-3 gap-3 rounded-tile border border-steel-700/60 bg-navy-950 p-3 sm:grid-cols-5 sm:max-w-2xl">
               <Fact label="Questions" value={test.total_questions} />
               <Fact label="Time" value={`${test.duration_minutes}m`} />
               <Fact label="Marks" value={Number(test.total_marks)} />
@@ -262,7 +262,7 @@ export function TestList({ kind }: { kind: TestKind }) {
     const allOn = ids.length > 0 && ids.every((id) => selected.has(id));
     const chosen = shown.filter((t) => selected.has(t.id));
     return (
-      <div className="space-y-3 rounded-panel border border-steel-700/60 bg-navy-900 p-4">
+      <div className="space-y-3 rounded-card border border-steel-700/60 bg-navy-900 p-4">
         <label className="flex items-center gap-2 text-xs text-steel-300">
           <input type="checkbox" checked={allOn} onChange={(e) => toggle(ids, e.target.checked)} className="size-4 accent-gold-400" />
           Select all {ids.length} in {folderName}. {selected.size > 0 ? `${selected.size} selected.` : "Then move them or delete them."}
@@ -320,7 +320,7 @@ export function TestList({ kind }: { kind: TestKind }) {
       {tests === null && !error ? (
         <SkeletonGroup label="Loading tests" className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-40 w-full rounded-panel" />
+            <Skeleton key={i} className="h-40 w-full rounded-card" />
           ))}
         </SkeletonGroup>
       ) : null}
@@ -329,7 +329,7 @@ export function TestList({ kind }: { kind: TestKind }) {
           <CardContent className="space-y-5 py-14 text-center">
             <p className="text-2xl font-bold text-white">{EMPTY[kind]}</p>
             <p className="mx-auto max-w-md text-sm text-steel-300">Add one by typing the questions or uploading a PDF. Students see it once you publish it.</p>
-            <Button asChild variant="primary" size="lg">
+            <Button asChild variant="action" size="lg">
               <Link href={`/admin/mock-tests/new?kind=${kind}`}>
                 <Icons.plus className="size-4" />
                 Add the first one
@@ -428,7 +428,7 @@ export function TestList({ kind }: { kind: TestKind }) {
                 <button
                   type="button"
                   onClick={() => goTo({ subjectId: folder.subject.id, chapter: row.id })}
-                  className="flex w-full items-center justify-between gap-3 rounded-panel border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40"
+                  className="flex w-full items-center justify-between gap-3 rounded-card border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <ChapterThumb path={row.cover_path} />
