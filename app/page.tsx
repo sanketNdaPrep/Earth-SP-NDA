@@ -18,11 +18,11 @@ export default function Home() {
       
       {/* Navigation Header */}
       <header className="sticky top-0 z-50 border-b border-steel-700 bg-navy-950/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-8">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-4 sm:px-4 md:px-8">
+          <div className="flex items-center gap-2 sm:gap-3">
             <SiteMenu />
-            <Link href="/" className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wider text-white">
-              <Icons.logo className="size-6 text-gold-400" />
+            <Link href="/" className="flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-wide text-white sm:gap-2 sm:text-base sm:tracking-wider">
+              <Icons.logo className="size-5 text-gold-400 sm:size-6" />
               <span className="whitespace-nowrap">EARTH SP NDA</span>
             </Link>
           </div>
@@ -35,7 +35,7 @@ export default function Home() {
             <Link href="/flashcards" className="text-xs font-semibold uppercase tracking-widest text-steel-300 transition-colors hover:text-gold-300">Flashcards</Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <HeaderActions />
           </div>
         </div>

@@ -110,11 +110,11 @@ export function HeaderActions() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <Button asChild variant="outline" size="sm">
+    <div className="flex items-center gap-2 sm:gap-3">
+      <Button asChild variant="outline" size="sm" className="px-3 sm:px-4">
         <Link href="/login">Log in</Link>
       </Button>
-      <Button asChild variant="primary" size="sm">
+      <Button asChild variant="action" size="sm" className="px-3 sm:px-4">
         <Link href="/register">Get Started</Link>
       </Button>
     </div>

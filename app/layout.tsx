@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
@@ -53,7 +54,9 @@ export default function RootLayout({
           <BackBar />
         </Suspense>
         {children}
-        <FooterGate />
+        <React.Suspense fallback={null}>
+          <FooterGate />
+        </React.Suspense>
         <ThemeSync />
         <Toaster />
         <SpeedInsights />
