@@ -31,7 +31,7 @@ function Tile({ item, name, onOpen }: { item: FlashcardImage; name: string; onOp
       type="button"
       onClick={onOpen}
       aria-label={`Open picture: ${name}`}
-      className="group overflow-hidden rounded-panel border border-steel-700/60 bg-navy-900 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+      className="group overflow-hidden rounded-card border border-steel-700/60 bg-navy-900 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
     >
       <div className="aspect-4/3 w-full bg-navy-950">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -155,7 +155,7 @@ export function PictureLibrary({ exam = null, showRecent = true }: { exam?: stri
     return (
       <SkeletonGroup label="Loading flashcards" className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="aspect-4/3 w-full rounded-panel" />
+          <Skeleton key={i} className="aspect-4/3 w-full rounded-card" />
         ))}
       </SkeletonGroup>
     );
@@ -163,7 +163,7 @@ export function PictureLibrary({ exam = null, showRecent = true }: { exam?: stri
 
   const folder = place ? folders.find((f) => f.subject.id === place.subjectId) : undefined;
   const errorBox = error ? (
-    <p role="alert" className="rounded-control border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
+    <p role="alert" className="rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
       Flashcards could not be loaded: {error}
     </p>
   ) : null;
@@ -214,7 +214,7 @@ export function PictureLibrary({ exam = null, showRecent = true }: { exam?: stri
           </div>
         ) : null}
         {pdfError ? (
-          <p role="alert" className="rounded-control border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
+          <p role="alert" className="rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
             {pdfError}
           </p>
         ) : null}
@@ -287,7 +287,7 @@ export function PictureLibrary({ exam = null, showRecent = true }: { exam?: stri
                 <button
                   type="button"
                   onClick={() => go({ subjectId: folder.subject.id, chapter: row.id })}
-                  className="flex w-full items-center justify-between gap-3 rounded-panel border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                  className="flex w-full items-center justify-between gap-3 rounded-card border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <ChapterThumb path={"cover_path" in row ? row.cover_path : null} />

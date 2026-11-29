@@ -24,7 +24,7 @@ function StatusNotice({ notice }: { notice: Notice }) {
     <div
       role={ok ? 'status' : 'alert'}
       className={cn(
-        'rounded-control border p-3 text-xs font-semibold',
+        'rounded-tile border p-3 text-xs font-semibold',
         ok
           ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300'
           : 'border-danger-500/40 bg-danger-500/10 text-danger-400',
@@ -146,7 +146,7 @@ export default function ProfilePage() {
         <header className="flex flex-col gap-4 border-b border-steel-700/60 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Badge variant="gold">Cadet Dossier</Badge>
-            <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight text-white">
+            <h1 className="mt-3 text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Profile &amp; Security Settings
             </h1>
           </div>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
         <Card>
           <CardHeader className="border-b border-steel-700/60 pb-4">
             <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-control border border-gold-400/30 bg-gold-400/10 text-gold-300">
+              <span className="flex size-9 items-center justify-center rounded-tile border border-gold-400/30 bg-gold-400/10 text-gold-300">
                 <Icons.user className="size-4" />
               </span>
               <div>
@@ -242,7 +242,7 @@ export default function ProfilePage() {
         <Card>
           <CardHeader className="border-b border-steel-700/60 pb-4">
             <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-control border border-gold-400/30 bg-gold-400/10 text-gold-300">
+              <span className="flex size-9 items-center justify-center rounded-tile border border-gold-400/30 bg-gold-400/10 text-gold-300">
                 <Icons.lock className="size-4" />
               </span>
               <div>

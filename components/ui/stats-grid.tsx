@@ -57,7 +57,7 @@ export function StatsGrid({ stats, label, className }: StatsGridProps) {
     <dl
       aria-label={label}
       className={cn(
-        "grid grid-cols-1 divide-y divide-steel-700 overflow-hidden rounded-panel border border-steel-700 bg-navy-900 shadow-panel",
+        "grid grid-cols-1 divide-y divide-steel-700 overflow-hidden rounded-card border border-steel-700 bg-navy-900 shadow-panel",
         "sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0",
         className,
       )}

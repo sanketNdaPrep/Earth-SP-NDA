@@ -38,7 +38,7 @@ const SUBJECTS = [
 ];
 
 const textareaClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 " +
   "focus-visible:border-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/40";
 
 const whenFormat = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -169,8 +169,8 @@ export default function StudyTrackerPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Badge variant="gold" className="mb-2">Daily Progress Tracker</Badge>
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-white">Study Tracker</h1>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Daily Progress Tracker</p>
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Study Tracker</h1>
         <p className="mt-1 text-sm text-steel-300">
           Log study hours, track solved question counts, and maintain subject discipline.
         </p>
@@ -247,8 +247,8 @@ export default function StudyTrackerPage() {
                   role={message.type === "success" ? "status" : "alert"}
                   className={
                     message.type === "success"
-                      ? "rounded-control border border-emerald-400/30 bg-emerald-400/10 p-3 text-xs font-semibold text-emerald-300"
-                      : "rounded-control border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400"
+                      ? "rounded-tile border border-emerald-400/30 bg-emerald-400/10 p-3 text-xs font-semibold text-emerald-300"
+                      : "rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400"
                   }
                 >
                   {message.text}
@@ -295,7 +295,7 @@ export default function StudyTrackerPage() {
             ) : null}
 
             {logs?.map((log) => (
-              <div key={log.id} className="rounded-control border border-steel-700/60 bg-navy-950 p-4">
+              <div key={log.id} className="rounded-tile border border-steel-700/60 bg-navy-950 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-white">{log.subject}</span>

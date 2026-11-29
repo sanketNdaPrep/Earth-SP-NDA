@@ -33,10 +33,10 @@ export function GlowCard({ accent = "gold", className, children }: GlowCardProps
     "absolute inset-0 opacity-0 transition-opacity duration-(--duration-slow) ease-(--ease-standard) group-hover/glow:opacity-100 group-focus-within/glow:opacity-100";
 
   return (
-    <div ref={ref} data-accent={accent} className={cn("glow-card group/glow relative rounded-panel", className)}>
-      <div aria-hidden="true" className="absolute inset-0 rounded-panel bg-steel-700/60" />
-      <div aria-hidden="true" className={cn("glow-card-border rounded-panel", reveal)} />
-      <div aria-hidden="true" className="absolute inset-px overflow-hidden rounded-panel bg-navy-900">
+    <div ref={ref} data-accent={accent} className={cn("glow-card group/glow relative rounded-card", className)}>
+      <div aria-hidden="true" className="absolute inset-0 rounded-card bg-steel-700/60" />
+      <div aria-hidden="true" className={cn("glow-card-border rounded-card", reveal)} />
+      <div aria-hidden="true" className="absolute inset-px overflow-hidden rounded-card bg-navy-900">
         <div className={cn("glow-card-wash", reveal)} />
         <div className={cn("glow-card-grid", reveal)} />
       </div>

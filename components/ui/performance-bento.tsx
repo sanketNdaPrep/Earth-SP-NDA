@@ -277,7 +277,7 @@ function MissionLogCard({ log }: { log: LogEntry[] }) {
         aria-label="Recent activity"
         tabIndex={0}
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-panel border border-steel-700 bg-navy-950/60 p-4 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300",
+          "flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto rounded-card border border-steel-700 bg-navy-950/60 p-4 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300",
           log.length === 0 && "hidden",
         )}
       >
@@ -380,7 +380,7 @@ function SubjectsCard({ subjects }: { subjects: SubjectChip[] }) {
   const active = subjects.find((s) => s.id === activeId);
 
   const chip =
-    "flex w-full flex-col items-center gap-1.5 rounded-panel border border-steel-700 bg-navy-950/60 px-2 py-3 text-steel-300 " +
+    "flex w-full flex-col items-center gap-1.5 rounded-card border border-steel-700 bg-navy-950/60 px-2 py-3 text-steel-300 " +
     "transition-[color,background-color,border-color,transform] duration-(--duration-slow) ease-(--ease-standard) " +
     "hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gold-400/10 hover:text-gold-300 " +
     "focus-visible:-translate-y-0.5 focus-visible:border-gold-400 focus-visible:bg-gold-400/10 focus-visible:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300";

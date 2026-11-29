@@ -83,7 +83,7 @@ export function QuestionCard({
               : showWrong
                 ? 'border-gold-400 bg-gold-400/10'
                 : isPicked
-                  ? 'border-emerald-400 bg-emerald-400/10'
+                  ? 'border-gold-400 bg-gold-400/10'
                   : 'border-steel-700 bg-navy-950 hover:border-steel-500';
 
             const badge = showCorrect
@@ -91,7 +91,7 @@ export function QuestionCard({
               : showWrong
                 ? 'border-gold-400 bg-gold-400 text-navy-950'
                 : isPicked
-                  ? 'border-emerald-400 bg-emerald-400 text-navy-950'
+                  ? 'border-gold-400 bg-gold-400 text-navy-950'
                   : 'border-steel-700 text-steel-300';
 
             return (

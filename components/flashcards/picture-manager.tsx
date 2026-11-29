@@ -390,7 +390,7 @@ export function PictureManager() {
         </CardHeader>
         <CardContent className="space-y-8">
           {selected.size > 0 ? (
-            <div role="region" aria-label="Selected pictures" className="sticky top-2 z-10 space-y-4 rounded-panel border border-gold-400/60 bg-navy-900 p-4 shadow-panel">
+            <div role="region" aria-label="Selected pictures" className="sticky top-2 z-10 space-y-4 rounded-card border border-gold-400/60 bg-navy-900 p-4 shadow-panel">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-white">{selected.size} selected</p>
                 <Button variant="outline" size="sm" onClick={() => setSelected(new Set())}>Clear selection</Button>
@@ -434,7 +434,7 @@ export function PictureManager() {
                     <button
                       type="button"
                       onClick={() => goTo({ subjectId: folder.subject.id, chapter: row.id })}
-                      className="flex w-full items-center justify-between gap-3 rounded-panel border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                      className="flex w-full items-center justify-between gap-3 rounded-card border border-steel-700/60 bg-navy-900 px-4 py-3 text-left transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <ChapterThumb path={row.cover_path} />
@@ -470,7 +470,7 @@ export function PictureManager() {
               })()}
               <ul className="grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4">
                 {chapterItems.map((item) => (
-                  <li key={item.id} className="overflow-hidden rounded-control border border-steel-700/60 bg-navy-950">
+                  <li key={item.id} className="overflow-hidden rounded-tile border border-steel-700/60 bg-navy-950">
                     <div className="aspect-4/3 w-full bg-navy-950">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={pictureUrl(item.image_path)} alt={`Flashcard in ${chapterRow.name}`} loading="lazy" className="size-full object-contain" />

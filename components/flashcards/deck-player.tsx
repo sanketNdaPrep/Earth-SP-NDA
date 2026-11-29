@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { shuffled, type Card, type Deck } from "@/lib/flashcards";
@@ -64,12 +63,12 @@ export function DeckPlayer({ deckId }: { deckId: string }) {
 
   if (error) {
     return (
-      <p role="alert" className="rounded-control border border-danger-500/40 bg-danger-500/10 p-3 text-sm font-semibold text-danger-400">
+      <p role="alert" className="rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-sm font-semibold text-danger-400">
         {error}
       </p>
     );
   }
-  if (!loaded) return <Skeleton aria-hidden="true" className="h-72 w-full rounded-panel" />;
+  if (!loaded) return <Skeleton aria-hidden="true" className="h-72 w-full rounded-card" />;
   if ("missing" in loaded) {
     return (
       <div className="space-y-4">
@@ -91,8 +90,8 @@ export function DeckPlayer({ deckId }: { deckId: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <Badge variant="gold" className="mb-3">{deck.category}</Badge>
-        <h1 className="text-balance text-3xl font-bold tracking-tight text-white">{deck.title}</h1>
+        <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">{deck.category}</p>
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{deck.title}</h1>
         {deck.description ? <p className="mt-2 text-steel-300">{deck.description}</p> : null}
       </div>
 
@@ -109,7 +108,7 @@ export function DeckPlayer({ deckId }: { deckId: string }) {
             type="button"
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? "Showing the answer. Press to show the question." : "Showing the question. Press to show the answer."}
-            className="flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-panel border border-steel-700 bg-navy-900 p-8 text-center shadow-panel transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+            className="flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-card border border-steel-700 bg-navy-900 p-8 text-center shadow-panel transition-colors hover:border-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
           >
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-gold-300">{flipped ? "Answer" : "Question"}</span>
             <span className="text-balance text-2xl font-semibold text-white">{flipped ? current.back : current.front}</span>
@@ -123,7 +122,7 @@ export function DeckPlayer({ deckId }: { deckId: string }) {
           <p className="text-center text-xs text-steel-500">Card {Math.min(done + 1, total)} of {total} in this pass</p>
         </div>
       ) : (
-        <div className="space-y-4 rounded-panel border border-steel-700 bg-navy-900 p-8 text-center shadow-panel">
+        <div className="space-y-4 rounded-card border border-steel-700 bg-navy-900 p-8 text-center shadow-panel">
           <p className="text-2xl font-bold text-white">{missed.length === 0 ? "Deck complete" : "Pass complete"}</p>
           <p className="text-sm text-steel-300">
             You knew {known} of {total} cards{missed.length > 0 ? `, and ${missed.length} need another look.` : "."}

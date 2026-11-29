@@ -115,7 +115,7 @@ export default function DashboardLayout({
                 <button
                   type="button"
                   aria-label="Open dashboard menu"
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-control border border-steel-700 text-steel-100 transition-colors hover:border-gold-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-tile border border-steel-700 text-steel-100 transition-colors hover:border-gold-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
                 >
                   <Icons.menu className="size-5" />
                 </button>

@@ -32,7 +32,7 @@ export function ProfileModal({ open, profile, onClose, onSave }: ProfileModalPro
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="m-auto w-full max-w-md rounded-panel border border-steel-700 bg-navy-900 p-0 text-steel-100 shadow-panel backdrop:bg-navy-950/80"
+      className="m-auto w-full max-w-md rounded-card border border-steel-700 bg-navy-900 p-0 text-steel-100 shadow-panel backdrop:bg-navy-950/80"
     >
       {open ? <ProfileModalBody profile={profile} onClose={onClose} onSave={onSave} /> : null}
     </dialog>

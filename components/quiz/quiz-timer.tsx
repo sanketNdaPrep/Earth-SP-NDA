@@ -20,7 +20,7 @@ export function QuizTimer({ remaining, untimed }: QuizTimerProps) {
     ? 'border-gold-400 bg-gold-400 text-navy-950 motion-safe:animate-pulse'
     : warning
       ? 'border-gold-400 bg-gold-400/10 text-gold-300'
-      : 'border-steel-700 bg-navy-900 text-emerald-400';
+      : 'border-steel-700 bg-navy-900 text-gold-300';
 
   // Spoken once when each threshold is crossed, because the text only changes then.
   const announcement = critical

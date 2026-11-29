@@ -194,7 +194,7 @@ export function ResultsView() {
       <Shell>
         <main className="flex min-h-[60dvh] items-center justify-center px-4">
           <p role="status" className="flex items-center gap-3 text-sm text-steel-300">
-            <SpinnerIcon className="size-5 text-emerald-400" />
+            <SpinnerIcon className="size-5 text-gold-400" />
             Loading attempt analysis...
           </p>
         </main>

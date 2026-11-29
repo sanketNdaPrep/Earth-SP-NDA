@@ -66,7 +66,7 @@ export function DeckLibrary({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean
     return (
       <SkeletonGroup label="Loading flashcards" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-44 w-full rounded-panel" />
+          <Skeleton key={i} className="h-44 w-full rounded-card" />
         ))}
       </SkeletonGroup>
     );
@@ -77,7 +77,7 @@ export function DeckLibrary({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean
   return (
     <div className="space-y-6">
       {error ? (
-        <p role="alert" className="rounded-control border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
+        <p role="alert" className="rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
           Flashcards could not be loaded: {error}
         </p>
       ) : null}

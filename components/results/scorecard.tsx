@@ -69,7 +69,7 @@ function PercentileCard({ percentile }: { percentile: PercentileResult | null })
           initial={{ width: 0 }}
           animate={{ width: `${percentile.value}%` }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="h-full rounded-full bg-emerald-400"
+          className="h-full rounded-full bg-gold-400"
         />
       </div>
       <div className="mt-1 flex justify-between text-xs tabular-nums text-steel-300">

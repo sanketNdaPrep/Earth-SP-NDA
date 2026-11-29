@@ -55,15 +55,15 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Badge variant="gold" className="mb-2">Deep Performance Insights</Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Analytics Dashboard</h1>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Deep Performance Insights</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Analytics Dashboard</h1>
         <p className="mt-1 text-sm text-steel-300">
           Accuracy by subject and module, built from the tests you take and the study sessions you log.
         </p>
       </div>
 
       {data.status === "error" ? (
-        <p role="alert" className="rounded-panel border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
+        <p role="alert" className="rounded-card border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
           Your analytics could not be loaded: {data.message}
         </p>
       ) : null}
@@ -93,7 +93,7 @@ export default function AnalyticsPage() {
           {insights && insights.subjectStats.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {insights.subjectStats.map((item) => (
-                <div key={item.name} className="flex flex-col items-center justify-center rounded-control border border-steel-700/60 bg-navy-950 p-6 text-center">
+                <div key={item.name} className="flex flex-col items-center justify-center rounded-tile border border-steel-700/60 bg-navy-950 p-6 text-center">
                   <RadialProgress value={Math.round(item.accuracy)} size="md" />
                   <span className="mt-3 text-sm font-bold text-white">{item.name}</span>
                   <span className="mt-1 font-mono text-xs text-steel-400">

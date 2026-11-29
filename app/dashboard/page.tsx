@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
@@ -61,15 +60,15 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="brackets flex flex-col gap-4 rounded-card border border-steel-700/70 bg-navy-900 p-6 shadow-panel sm:p-8 md:flex-row md:items-center md:justify-between">
         <div>
-          <Badge variant="gold" className="mb-2">Cadet Portal Active</Badge>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Welcome back, Cadet</h1>
+          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Cadet Portal Active</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Welcome back, Cadet</h1>
           <p className="mt-1 text-sm text-steel-300">
             Targeting NDA Entry // Track your daily preparation milestones and mock exam scores.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Link href="/dashboard/study-tracker">
             <Button variant="secondary" size="md">
               <Icons.book className="size-4" />
@@ -77,7 +76,7 @@ export default function DashboardPage() {
             </Button>
           </Link>
           <Link href="/quizzes">
-            <Button variant="primary" size="md">
+            <Button variant="action" size="md">
               <Icons.calculator className="size-4" />
               Start Mock Test
             </Button>
@@ -92,13 +91,13 @@ export default function DashboardPage() {
       <div className="space-y-4">
         {data.status === "loading" ? (
           <SkeletonGroup label="Loading your performance" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Skeleton className="h-52 rounded-panel sm:col-span-2" />
-            <Skeleton className="h-52 rounded-panel" />
-            <Skeleton className="h-52 rounded-panel" />
+            <Skeleton className="h-52 rounded-card sm:col-span-2" />
+            <Skeleton className="h-52 rounded-card" />
+            <Skeleton className="h-52 rounded-card" />
           </SkeletonGroup>
         ) : null}
         {data.status === "error" ? (
-          <p role="alert" className="rounded-panel border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
+          <p role="alert" className="rounded-card border border-danger-400/40 bg-danger-400/10 p-4 text-sm text-danger-400">
             Your performance could not be loaded: {data.message}
           </p>
         ) : null}

@@ -15,7 +15,7 @@ export function TopBar() {
     <header className="border-b border-steel-700/60 bg-navy-950">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 lg:px-6">
         <Link href="/" className={`flex min-h-11 items-center gap-2.5 rounded-md ${focusRing}`}>
-          <ShieldMark className="size-7 text-emerald-400" />
+          <ShieldMark className="size-7 text-gold-400" />
           <span className="text-sm font-semibold tracking-wide text-white">EARTH SP NDA</span>
         </Link>
         <nav aria-label="Account" className="flex flex-wrap items-center gap-1">

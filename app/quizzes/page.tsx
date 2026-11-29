@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { AdminShortcut } from "@/components/landing/admin-shortcut";
 import { Badge } from "@/components/ui/badge";
+import { TagChip } from "@/components/ui/status-pill";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TestPdfDownload } from "@/components/mock-test/test-pdf-download";
@@ -54,7 +55,7 @@ function ListSkeleton() {
   return (
     <SkeletonGroup label="Loading tests" className="grid grid-cols-1 gap-6 md:grid-cols-2">
       {[0, 1].map((i) => (
-        <Skeleton key={i} className="h-48 w-full rounded-panel" />
+        <Skeleton key={i} className="h-48 w-full rounded-card" />
       ))}
     </SkeletonGroup>
   );
@@ -83,7 +84,7 @@ function TestCard({ test, paused }: { test: MockTest; paused?: PausedTest }) {
         <CardTitle className="mt-2 text-xl">{test.title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="grid grid-cols-3 gap-2 rounded-control border border-steel-700/60 bg-navy-950 p-3 text-center">
+        <div className="grid grid-cols-3 gap-2 rounded-tile border border-steel-700/60 bg-navy-950 p-3 text-center">
           <Stat label="Questions" value={test.total_questions} />
           <Stat label="Time" value={`${test.duration_minutes}m`} />
           <Stat label="Marks" value={Number(test.total_marks)} />
@@ -176,13 +177,13 @@ export default function QuizzesPage() {
       <div className="mx-auto max-w-5xl space-y-10">
         <header className="flex flex-col gap-4 border-b border-steel-700/60 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <Badge variant="gold">Test Center</Badge>
-            <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight text-white">Examination Modules</h1>
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Test Center</p>
+            <h1 className="mt-3 text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Examination Modules</h1>
             <p className="mt-1 text-sm text-steel-300">Select a test to measure your preparation.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <AdminShortcut href="/admin/questions" label="Manage tests" />
-            <Button asChild variant="primary" size="sm">
+            <Button asChild variant="action" size="sm">
               <Link href="/dashboard">Cadet Dashboard</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
@@ -192,7 +193,7 @@ export default function QuizzesPage() {
         </header>
 
         {error ? (
-          <p role="alert" className="rounded-control border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
+          <p role="alert" className="rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
             Some tests could not be loaded: {error}
           </p>
         ) : null}
@@ -314,7 +315,7 @@ export default function QuizzesPage() {
               {modules.map((quiz) => (
                 <Card key={quiz.id} className="flex flex-col justify-between">
                   <CardHeader>
-                    <Badge variant="emerald" className="w-fit">{quiz.category}</Badge>
+                    <TagChip accent className="w-fit">{quiz.category}</TagChip>
                     <CardTitle className="mt-2 text-xl">{quiz.title}</CardTitle>
                     {quiz.description ? <p className="mt-1 text-sm text-steel-300">{quiz.description}</p> : null}
                   </CardHeader>

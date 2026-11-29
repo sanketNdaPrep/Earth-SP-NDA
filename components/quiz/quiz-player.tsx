@@ -76,7 +76,7 @@ export function QuizPlayerFallback() {
   return (
     <Screen>
       <p role="status" className="flex items-center gap-3 text-sm text-steel-300">
-        <SpinnerIcon className="size-5 text-emerald-400" />
+        <SpinnerIcon className="size-5 text-gold-400" />
         Loading examination module...
       </p>
     </Screen>
@@ -458,8 +458,8 @@ function QuizRunner({ quiz, questions: loaded, userKey }: { quiz: QuizRecord; qu
         </header>
 
         {running && state.restored ? (
-          <div role="status" className="border-b border-emerald-400/30 bg-emerald-400/10">
-            <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm text-emerald-200 lg:px-6">
+          <div role="status" className="border-b border-gold-400/30 bg-gold-400/10">
+            <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm text-gold-300 lg:px-6">
               <p>Welcome back. Your answers and timer were restored after the reload.</p>
               <button
                 type="button"
@@ -606,7 +606,7 @@ function QuizRunner({ quiz, questions: loaded, userKey }: { quiz: QuizRecord; qu
                   Try again
                 </button>
               ) : (
-                <SpinnerIcon className="mx-auto mt-5 size-6 text-emerald-400" />
+                <SpinnerIcon className="mx-auto mt-5 size-6 text-gold-400" />
               )}
             </div>
           </Dialog>

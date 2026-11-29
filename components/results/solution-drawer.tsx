@@ -175,7 +175,7 @@ export function SolutionDrawer({ item, position, count, par, onPrevious, onNext,
           type="button"
           onClick={onNext}
           disabled={position === count - 1}
-          className={`inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-md bg-emerald-400 px-5 text-sm font-semibold text-navy-950 transition-colors hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+          className={`inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-full bg-gold-400 px-6 text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-300 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
         >
           Next
           <ChevronRightIcon className="size-4" />

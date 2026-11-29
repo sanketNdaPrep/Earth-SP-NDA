@@ -21,7 +21,7 @@ interface Question {
 
 const COLUMNS = "id, query_text, status, admin_response, created_at, resolved_at";
 const inputClass =
-  "w-full rounded-control border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
+  "w-full rounded-tile border border-steel-700 bg-navy-950 px-3 py-2 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none";
 const labelClass = "block text-xs font-semibold uppercase tracking-wider text-steel-300";
 
 function day(iso: string): string {
@@ -87,8 +87,8 @@ export default function MentorPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Badge variant="gold" className="mb-2">Personal Guidance</Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Ask a Mentor</h1>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Personal Guidance</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Ask a Mentor</h1>
         <p className="mt-1 max-w-2xl text-sm text-steel-300">
           Stuck on a topic, unsure about your study plan, or preparing for SSB? Ask here and a mentor will reply on this page.
         </p>
@@ -97,7 +97,7 @@ export default function MentorPage() {
       {msg ? (
         <div
           role={msg.type === "error" ? "alert" : "status"}
-          className={`flex max-w-3xl items-start gap-2 rounded-control border p-3 text-xs ${
+          className={`flex max-w-3xl items-start gap-2 rounded-tile border p-3 text-xs ${
             msg.type === "success" ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-danger-500/40 bg-danger-500/10 text-danger-400"
           }`}
         >
@@ -149,7 +149,7 @@ export default function MentorPage() {
         </CardHeader>
         <CardContent>
           {loadError ? <p role="alert" className="text-xs text-danger-400">Could not load your questions: {loadError}</p> : null}
-          {!questions && !loadError ? <Skeleton aria-hidden="true" className="h-24 w-full rounded-panel" /> : null}
+          {!questions && !loadError ? <Skeleton aria-hidden="true" className="h-24 w-full rounded-card" /> : null}
           {questions && questions.length === 0 ? <p className="text-sm text-steel-300">You have not asked anything yet.</p> : null}
           {questions && questions.length > 0 ? (
             <ul className="divide-y divide-steel-700/50">
@@ -161,7 +161,7 @@ export default function MentorPage() {
                   </div>
                   <p className="font-mono text-xs text-steel-500">Asked {day(q.created_at)}</p>
                   {q.admin_response ? (
-                    <div className="rounded-control border border-gold-400/30 bg-navy-950 p-3">
+                    <div className="rounded-tile border border-gold-400/30 bg-navy-950 p-3">
                       <p className="font-mono text-xs font-semibold uppercase tracking-wider text-gold-300">
                         Mentor reply{q.resolved_at ? `, ${day(q.resolved_at)}` : ""}
                       </p>
