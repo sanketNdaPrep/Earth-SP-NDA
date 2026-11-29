@@ -15,7 +15,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
         ref={ref}
         type={visible ? "text" : "password"}
         className={cn(
-          "w-full rounded-control border border-steel-700 bg-navy-950 py-2 pl-3 pr-11 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none",
+          "w-full rounded-tile border border-steel-700 bg-navy-950 py-3 pl-4 pr-11 text-sm text-steel-100 placeholder:text-steel-500 focus:border-gold-400 focus:outline-none",
           className,
         )}
         {...props}
