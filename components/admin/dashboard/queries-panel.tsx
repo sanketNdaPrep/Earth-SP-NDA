@@ -63,7 +63,7 @@ export function QueriesPanel({
             onClick={() => setFilter(item.id)}
             className={`min-h-9 touch-manipulation rounded-md border px-3 text-sm font-medium transition-colors ${
               active
-                ? 'border-emerald-400 bg-emerald-400 text-navy-950'
+                ? 'border-gold-400 bg-gold-400 text-navy-950'
                 : 'border-steel-700 text-steel-100 hover:border-steel-500 hover:bg-white/5'
             }`}
           >

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export function TableShell({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("overflow-x-auto rounded-panel border border-steel-700 bg-navy-900 shadow-panel", className)}>{children}</div>
+    <div className={cn("overflow-x-auto rounded-card border border-steel-700/70 bg-navy-900 shadow-panel", className)}>{children}</div>
   );
 }
 
@@ -29,7 +29,7 @@ export function Th({ className, scope = "col", ...props }: React.ThHTMLAttribute
     <th
       scope={scope}
       className={cn(
-        "border-b border-steel-700 bg-navy-800 px-4 py-3 font-mono text-xs font-semibold tracking-wider whitespace-nowrap text-steel-500 uppercase first:rounded-tl-panel last:rounded-tr-panel",
+        "border-b border-steel-700 bg-navy-800 px-4 py-3 font-mono text-xs font-semibold tracking-wider whitespace-nowrap text-steel-500 uppercase ",
         className,
       )}
       {...props}

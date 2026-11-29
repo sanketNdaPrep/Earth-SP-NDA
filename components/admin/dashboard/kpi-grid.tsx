@@ -25,22 +25,22 @@ export function KpiGrid({ items }: { items: Kpi[] }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.1 + index * 0.06, ease: 'easeOut' }}
-          className="group flex flex-col rounded-md border border-steel-700 bg-navy-900 p-5 transition-colors duration-200 hover:border-emerald-400/50"
+          className="group flex flex-col rounded-card border border-steel-700/70 bg-navy-900 p-6 shadow-panel transition-colors duration-200 hover:border-gold-400/60"
         >
           <div className="flex items-start justify-between gap-3">
-            <span className="grid size-10 place-items-center rounded-md border border-steel-700 bg-navy-950 text-emerald-300 transition-colors group-hover:border-emerald-400/40">
+            <span className="grid size-12 place-items-center rounded-tile bg-gold-400/15 text-gold-300">
               {kpi.icon}
             </span>
             {kpi.source === 'preview' ? (
-              <span className="rounded-sm border border-steel-700 px-1.5 py-0.5 text-xs text-steel-300">
+              <span className="rounded-full border border-steel-700 px-2.5 py-0.5 text-xs text-steel-300">
                 Preview data
               </span>
             ) : null}
           </div>
 
-          <p className="mt-5 text-sm text-steel-300">{kpi.label}</p>
+          <p className="mt-5 font-mono text-xs font-semibold uppercase tracking-widest text-steel-500">{kpi.label}</p>
           <p
-            className={`mt-1 text-3xl font-semibold tabular-nums ${
+            className={`mt-1 text-4xl font-extrabold tabular-nums ${
               kpi.tone === 'attention' ? 'text-gold-300' : 'text-white'
             }`}
           >

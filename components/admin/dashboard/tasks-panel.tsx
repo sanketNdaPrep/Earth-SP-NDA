@@ -7,7 +7,7 @@ import { StatusBadge } from './status-badge';
 import type { AdminProfile, Task } from './types';
 
 const fieldClass =
-  'mt-2 w-full rounded-md border border-steel-700 bg-navy-950 px-3 text-base text-white placeholder:text-steel-300/70 focus-visible:border-emerald-400 sm:text-sm';
+  'mt-2 w-full rounded-tile border border-steel-700 bg-navy-950 px-3 text-base text-white placeholder:text-steel-300/70 focus-visible:border-gold-400 sm:text-sm';
 
 export function AssignedTasks({ tasks }: { tasks: Task[] }) {
   return (

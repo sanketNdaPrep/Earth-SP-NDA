@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/ui/status-pill";
+import { TagChip } from "@/components/ui/status-pill";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -69,7 +70,7 @@ export function ApprovalsPanel() {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-lg">Admin Approvals</CardTitle>
         {rows ? (
-          <Badge variant={pending > 0 ? "gold" : "outline"}>{pending} pending</Badge>
+          <TagChip accent={pending > 0}>{pending} pending</TagChip>
         ) : null}
       </CardHeader>
       <CardContent>
@@ -93,9 +94,7 @@ export function ApprovalsPanel() {
                   <div className="text-steel-500">{r.email}</div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Badge variant={r.approved ? "emerald" : "outline"}>
-                    {r.approved ? "Approved" : "Pending"}
-                  </Badge>
+                  <StatusPill tone={r.approved ? "approved" : "pending"}>{r.approved ? "Approved" : "Pending"}</StatusPill>
                   {r.approved ? (
                     r.id === meId ? null : (
                       <Button
@@ -110,7 +109,7 @@ export function ApprovalsPanel() {
                     )
                   ) : (
                     <Button
-                      variant="primary"
+                      variant="action"
                       size="sm"
                       disabled={busyId === r.id}
                       onClick={() => decide(r.id, true)}

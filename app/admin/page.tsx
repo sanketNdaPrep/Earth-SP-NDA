@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "@/components/ui/icons";
@@ -20,17 +19,17 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="brackets flex flex-wrap items-center justify-between gap-4 rounded-card border border-steel-700/70 bg-navy-900 p-6 shadow-panel sm:p-8">
         <div>
-          <Badge variant="gold" className="mb-2">Admin Command Center</Badge>
-          <h1 className="text-3xl font-bold tracking-tight text-white">System Performance & Aspirants</h1>
+          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Admin Command Center</p>
+          <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">System Performance & Aspirants</h1>
           <p className="mt-1 text-sm text-steel-300">
             Monitor platform metrics, manage question banks, and review candidate activity.
           </p>
         </div>
         <div className="flex gap-3">
           <Link href="/admin/questions">
-            <Button variant="primary" size="sm">
+            <Button variant="action" size="lg">
               <Icons.book className="size-4" />
               Add Question
             </Button>
@@ -60,7 +59,7 @@ export default function AdminOverviewPage() {
           {ready.exams.map((stat) => (
             <Card key={stat.exam}>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base text-gold-300">{stat.exam}</CardTitle>
+                <CardTitle className="font-mono text-xs uppercase tracking-widest text-gold-300">{stat.exam}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-xs">
                 <div className="flex justify-between">
@@ -73,7 +72,7 @@ export default function AdminOverviewPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-steel-300">Average Accuracy:</span>
-                  <span className="font-mono font-bold text-emerald-300">{stat.accuracy === null ? "-" : `${stat.accuracy}%`}</span>
+                  <span className="font-mono font-bold text-gold-300">{stat.accuracy === null ? "-" : `${stat.accuracy}%`}</span>
                 </div>
               </CardContent>
             </Card>
@@ -92,7 +91,7 @@ export default function AdminOverviewPage() {
           </Link>
         </CardHeader>
         <CardContent>
-          {state.status === "loading" ? <Skeleton className="h-32 w-full rounded-control" /> : null}
+          {state.status === "loading" ? <Skeleton className="h-32 w-full rounded-tile" /> : null}
           {ready && ready.students.length === 0 ? (
             <p className="py-6 text-sm text-steel-300">No students have registered yet. New sign-ups will appear here.</p>
           ) : null}

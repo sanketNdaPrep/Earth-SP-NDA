@@ -27,11 +27,11 @@ export function Panel({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: 'easeOut' }}
-      className={`rounded-md border border-steel-700 bg-navy-900 ${className}`}
+      className={`rounded-card border border-steel-700/70 bg-navy-900 shadow-panel ${className}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-steel-700/60 px-5 py-4 sm:px-6">
         <div>
-          <h2 id={titleId} className="text-base font-semibold text-white">
+          <h2 id={titleId} className="text-lg font-bold text-white">
             {title}
           </h2>
           {description ? <p className="mt-1 text-sm text-steel-300">{description}</p> : null}

@@ -51,8 +51,8 @@ export default function AdminLogsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Badge variant="gold" className="mb-2">Security</Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Audit Logs</h1>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Security</p>
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Audit Logs</h1>
         <p className="mt-1 text-sm text-steel-300">
           The latest {LIMIT} admin actions on subjects, questions and study materials. Entries cannot be edited or deleted.
         </p>

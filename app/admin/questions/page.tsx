@@ -427,7 +427,7 @@ function QuestionBank() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Badge variant="gold" className="mb-2">Question Seeding Portal</Badge>
+          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Question Seeding Portal</p>
           <h1 className="text-balance text-3xl font-bold tracking-tight text-white">Question Bank</h1>
           <p className="mt-1 text-sm text-steel-300">{TAB_NOTE[tab]}</p>
         </div>

@@ -585,7 +585,7 @@ export function MockTestForm({ testId: initialId, initialKind }: { testId?: stri
     <form onSubmit={save} className="space-y-8" noValidate>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Badge variant="gold" className="mb-2">Question Bank</Badge>
+          <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Question Bank</p>
           <h1 className="text-balance text-3xl font-bold tracking-tight text-white">
             {editing ? `Edit ${KIND_LABEL[kind]}` : `Add a ${KIND_LABEL[kind]}`}
           </h1>

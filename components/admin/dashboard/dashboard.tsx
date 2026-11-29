@@ -232,19 +232,19 @@ export function AdminDashboard() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: 'easeOut' }}
-          className="brackets border border-steel-700 bg-navy-900 px-5 py-5 sm:px-7 sm:py-6"
+          className="brackets rounded-card border border-steel-700/70 bg-navy-900 px-5 py-6 shadow-panel sm:px-8 sm:py-8"
         >
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
-              <span className="grid size-14 shrink-0 place-items-center rounded-md border border-gold-400/50 bg-gold-400/10 text-gold-300">
+              <span className="grid size-16 shrink-0 place-items-center rounded-tile bg-gold-400/15 text-gold-300">
                 <ShieldCheckIcon className="size-7" />
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <h1 className="break-words text-xl font-semibold text-white sm:text-2xl">
+                  <h1 className="break-words text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                     Welcome, {admin?.full_name}
                   </h1>
-                  <span className="rounded-sm border border-gold-400/40 bg-gold-400/10 px-2 py-0.5 text-xs font-medium text-gold-300">
+                  <span className="rounded-full border border-gold-400/50 bg-gold-400/10 px-3 py-1 text-xs font-semibold text-gold-300">
                     {admin?.role === 'super_admin' ? 'Super admin' : 'Admin'}
                   </span>
                 </div>
@@ -256,7 +256,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button asChild className="min-h-11 px-5">
+              <Button asChild variant="action" className="min-h-11 px-6">
                 <Link href="/admin/seed">
                   <PlusIcon className="size-4" />
                   Add content
@@ -318,7 +318,7 @@ export function AdminDashboard() {
               description="Content you have added to the portal."
               delay={0.7}
             >
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-md bg-steel-700/60">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-card bg-steel-700/60">
                 <div className="bg-navy-900 px-5 py-5 sm:px-6">
                   <dt className="text-sm text-steel-300">Questions added</dt>
                   <dd className="mt-1 text-3xl font-semibold tabular-nums text-white">
@@ -327,7 +327,7 @@ export function AdminDashboard() {
                 </div>
                 <div className="bg-navy-900 px-5 py-5 sm:px-6">
                   <dt className="text-sm text-steel-300">PDFs published</dt>
-                  <dd className="mt-1 text-3xl font-semibold tabular-nums text-emerald-300">
+                  <dd className="mt-1 text-3xl font-semibold tabular-nums text-gold-300">
                     {resourcesAdded}
                   </dd>
                 </div>

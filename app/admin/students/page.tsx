@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton, SkeletonGroup } from "@/components/ui/skeleton";
@@ -20,8 +19,8 @@ export default function AdminStudentsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Badge variant="gold" className="mb-2">Cadet Directory</Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Student Management Roster</h1>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Cadet Directory</p>
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Student Management Roster</h1>
         <p className="mt-1 text-sm text-steel-300">
           Every registered student, grouped by the exam they are preparing for, with their test activity.
         </p>

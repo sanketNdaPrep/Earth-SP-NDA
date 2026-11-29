@@ -107,8 +107,8 @@ export function ReplyDialog({ query, onClose, onSend }: ReplyDialogProps) {
           </p>
 
           {answered ? (
-            <div className="border-l-2 border-emerald-400/60 pl-4">
-              <p className="text-sm font-semibold text-emerald-300">Your reply</p>
+            <div className="border-l-2 border-gold-400/60 pl-4">
+              <p className="text-sm font-semibold text-gold-300">Your reply</p>
               <p className="mt-1 whitespace-pre-line leading-relaxed text-steel-100">
                 {query.admin_response || 'No reply text was recorded.'}
               </p>
@@ -128,7 +128,7 @@ export function ReplyDialog({ query, onClose, onSend }: ReplyDialogProps) {
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   placeholder="Write a short answer the cadet can act on…"
-                  className="mt-2 w-full resize-y rounded-md border border-steel-700 bg-navy-950 p-3 text-base leading-relaxed text-white placeholder:text-steel-300/70 focus-visible:border-emerald-400 sm:text-sm"
+                  className="mt-2 w-full resize-y rounded-tile border border-steel-700 bg-navy-950 p-3 text-base leading-relaxed text-white placeholder:text-steel-300/70 focus-visible:border-gold-400 sm:text-sm"
                 />
               </div>
 

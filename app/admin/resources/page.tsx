@@ -498,8 +498,8 @@ export default function AdminResourcesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Badge variant="gold" className="mb-2">Content Management</Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Study Materials</h1>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Content Management</p>
+        <h1 className="text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Study Materials</h1>
         <p className="mt-1 text-sm text-steel-300">
           Upload PDFs and images into a vault (PDF Notes, Formulas or Questions PDF), under a subject and chapter. Students see them straight away, ready to download.
         </p>

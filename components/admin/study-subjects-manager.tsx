@@ -220,7 +220,7 @@ export function StudySubjectsManager() {
   return (
     <div className="space-y-8 border-t border-steel-700/60 pt-8">
       <div>
-        <Badge variant="gold" className="mb-2">Flashcards and Study Files</Badge>
+        <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Flashcards and Study Files</p>
         <h2 className="text-2xl font-bold tracking-tight text-white">Study Subjects</h2>
         <p className="mt-1 max-w-2xl text-sm text-steel-300">
           The subjects students browse, such as Mathematics or Biology. Add a subject, tag the exams that use it if you want to, give it a cover picture, then add its chapters.

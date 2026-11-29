@@ -17,7 +17,7 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-medium ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
         done
           ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-300'
           : 'border-gold-400/40 bg-gold-400/10 text-gold-300'

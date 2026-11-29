@@ -76,7 +76,7 @@ export default function AdminLayout({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-tile px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-gold-400/10 text-gold-300 font-semibold border border-gold-400/30"
                     : "text-steel-300 hover:bg-navy-800/60 hover:text-white"
