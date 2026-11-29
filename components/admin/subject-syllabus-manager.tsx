@@ -1,5 +1,6 @@
 "use client";
 
+import { UploadDropzone } from "@/components/ui/upload-dropzone";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -157,13 +158,16 @@ export function SubjectSyllabusManager() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="sr-only" htmlFor={`ssyl-${exam}-${s.id}`}>{s.name} syllabus PDF</label>
-                  <input
+                  <UploadDropzone
                     id={`ssyl-${exam}-${s.id}`}
-                    type="file"
+                    compact
+                    className="min-w-0 flex-1"
+                    title={f ? "Replace the syllabus PDF" : "Choose the syllabus PDF"}
+                    hint="PDF only"
                     accept=".pdf,application/pdf"
                     disabled={busyId === s.id}
                     onChange={(e) => void upload(s, e.target.files?.[0], e.target)}
-                    className="block min-w-0 flex-1 text-sm text-steel-300 file:mr-3 file:rounded-control file:border file:border-steel-700 file:bg-navy-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-steel-100"
+                    fileName={null}
                   />
                   {f ? (
                     <>

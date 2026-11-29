@@ -1,5 +1,6 @@
 "use client";
 
+import { UploadDropzone } from "@/components/ui/upload-dropzone";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,13 +114,16 @@ export function SyllabusManager() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="sr-only" htmlFor={`syl-${row.id}`}>Syllabus PDF for {row.name}</label>
-                <input
+                <UploadDropzone
                   id={`syl-${row.id}`}
-                  type="file"
+                  compact
+                  className="min-w-0 flex-1"
+                  title={row.syllabus_path ? "Replace the syllabus PDF" : "Choose the syllabus PDF"}
+                  hint="PDF only"
                   accept=".pdf,application/pdf"
                   disabled={busyId === row.id}
                   onChange={(e) => void upload(row, e.target.files?.[0], e.target)}
-                  className="block min-w-0 flex-1 text-sm text-steel-300 file:mr-3 file:rounded-control file:border file:border-steel-700 file:bg-navy-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-steel-100"
+                  fileName={null}
                 />
                 {row.syllabus_path ? (
                   <a href={supabase.storage.from(RESOURCE_BUCKET).getPublicUrl(row.syllabus_path).data.publicUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-gold-400 underline">View</a>

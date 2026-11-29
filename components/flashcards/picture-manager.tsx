@@ -1,5 +1,6 @@
 "use client";
 
+import { UploadDropzone } from "@/components/ui/upload-dropzone";
 import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -362,14 +363,15 @@ export function PictureManager() {
 
             <div className="space-y-1">
               <label htmlFor="pic-files" className={labelClass}>Pictures or PDFs</label>
-              <input
+              <UploadDropzone
                 id="pic-files"
                 ref={fileInput}
-                type="file"
                 multiple
+                title="Choose pictures or PDFs"
+                hint="PNG, JPG, WebP or PDF"
                 accept={UPLOAD_ACCEPT}
                 onChange={pick}
-                className="block w-full text-sm text-steel-300 file:mr-3 file:rounded-control file:border file:border-steel-700 file:bg-navy-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-steel-100"
+                fileName={files.length === 0 ? null : files.length === 1 ? files[0].name : `${files.length} files selected`}
               />
               <p className="text-xs text-steel-500">PNG, JPG, WebP or PDF. Each picture is a flashcard. A PDF is turned into one flashcard per page (up to 80 pages, 50 MB), and students can also download the whole PDF.{files.length > 0 ? ` ${files.length} selected.` : ""}</p>
             </div>

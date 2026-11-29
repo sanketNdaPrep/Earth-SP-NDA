@@ -1,5 +1,6 @@
 "use client";
 
+import { UploadDropzone } from "@/components/ui/upload-dropzone";
 import * as React from "react";
 import {
   AlertDialog,
@@ -517,13 +518,14 @@ export default function AdminResourcesPage() {
           <form onSubmit={upload} className="space-y-5">
             <div className="space-y-1.5">
               <Label htmlFor="res-file">File</Label>
-              <Input
+              <UploadDropzone
                 key={fileKey}
                 id="res-file"
-                type="file"
+                title="Choose a PDF or picture"
+                hint="PDF, PNG, JPG or WebP"
                 accept={ACCEPT_ATTRIBUTE}
                 onChange={pickFile}
-                className="cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:rounded-control file:border-0 file:bg-navy-800 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-steel-100"
+                fileName={null}
               />
               {file ? (
                 <p className="text-xs text-steel-300">
@@ -534,13 +536,15 @@ export default function AdminResourcesPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="res-cover">Cover picture (optional)</Label>
-              <Input
+              <UploadDropzone
                 key={coverKey}
                 id="res-cover"
-                type="file"
+                compact
+                title="Choose a cover picture"
+                hint="PNG, JPG or WebP"
                 accept={IMAGE_ACCEPT}
                 onChange={(e) => setCover(e.target.files?.[0] ?? null)}
-                className="cursor-pointer py-1.5 file:mr-3 file:cursor-pointer file:rounded-control file:border-0 file:bg-navy-800 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-steel-100"
+                fileName={cover ? cover.name : null}
               />
               <p className="text-xs text-steel-500">A PNG, JPG or WebP picture students see on this file&apos;s card.</p>
             </div>

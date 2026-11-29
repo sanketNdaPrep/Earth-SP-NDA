@@ -1,5 +1,6 @@
 "use client";
 
+import { UploadDropzone } from "@/components/ui/upload-dropzone";
 import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -264,13 +265,15 @@ export function StudySubjectsManager() {
                 </div>
               ) : null}
               {removeCover ? <p className="text-xs text-steel-300">The picture will be removed when you save.</p> : null}
-              <input
+              <UploadDropzone
                 id="study-subject-cover"
                 ref={fileInput}
-                type="file"
+                compact
+                title="Choose a cover picture"
+                hint="PNG, JPG or WebP"
                 accept={IMAGE_ACCEPT}
                 onChange={pickCover}
-                className="block w-full text-sm text-steel-300 file:mr-3 file:rounded-control file:border file:border-steel-700 file:bg-navy-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-steel-100"
+                fileName={cover ? cover.name : null}
               />
               <p className="text-xs text-steel-500">PNG, JPG or WebP. It shows on the subject folder.{editing ? " Choose a new one to replace the current picture." : ""}</p>
             </div>

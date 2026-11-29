@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Icons } from "@/components/ui/icons";
+import { UploadDropzone } from "@/components/ui/upload-dropzone";
 import { parseQuestionPdf } from "@/lib/pdf-questions";
 import { questionPdfProblem, readPdfText } from "@/lib/pdf-text";
 import { fromDraft, type BuilderQuestion } from "@/lib/test-questions";
@@ -49,11 +48,16 @@ export function PdfImport({ disabled, onRead }: { disabled?: boolean; onRead: (r
       <p className="text-xs text-steel-300">
         Upload a PDF with the questions, options, answers and explanations. The site reads it, works out each question and its answer, and shows them below for you to check before saving. Students can later download this same PDF.
       </p>
-      <input ref={inputRef} id="mt-pdf" type="file" accept="application/pdf,.pdf" className="sr-only" disabled={disabled || busy} onChange={(e) => void pick(e.target.files?.[0])} />
-      <Button type="button" variant="outline" disabled={disabled || busy} loading={busy} onClick={() => inputRef.current?.click()}>
-        <Icons.download className="size-4 rotate-180" />
-        {busy ? "Reading the PDF..." : "Choose a question PDF"}
-      </Button>
+      <UploadDropzone
+        ref={inputRef}
+        id="mt-pdf"
+        title={busy ? "Reading the PDF..." : "Choose a question PDF"}
+        hint="PDF only"
+        accept="application/pdf,.pdf"
+        disabled={disabled || busy}
+        onChange={(e) => void pick(e.target.files?.[0])}
+        fileName={null}
+      />
       {error ? (
         <p role="alert" className="text-xs font-semibold text-danger-400">
           {error}
