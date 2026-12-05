@@ -8,7 +8,7 @@
  * Runs in tests and in the browser.
  */
 
-import { joinBrokenFormulas, mathFlags } from "./pdf-math-check";
+import { joinBrokenFormulas, mathFlags, stitchFormulas } from "./pdf-math-check";
 
 export type OptionLetter = "A" | "B" | "C" | "D";
 export const OPTION_LETTERS: readonly OptionLetter[] = ["A", "B", "C", "D"];
@@ -77,7 +77,8 @@ export function decodeText(text: string): string {
   return out;
 }
 
-const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+/** A long arrow is printed as an equals sign and an arrow head side by side: "= ⇒". */
+const clean = (s: string) => s.replace(/\s+/g, " ").replace(/=\s?⇒/g, "⟹").trim();
 /** Closes up the space a PDF leaves before commas and closing brackets and after opening ones. */
 const tidy = (s: string) => s.replace(/[ \t]+([,;.!?)\]])/g, "$1").replace(/([(\[])[ \t]+/g, "$1");
 
@@ -136,7 +137,7 @@ function dropPageFurniture(items: TextItem[]): TextItem[] {
     if (!seen.has(key)) seen.set(key, new Set());
     seen.get(key)?.add(i.page);
   }
-  const repeated = new Set([...seen].filter(([, set]) => set.size >= Math.max(3, Math.floor(pages * 0.4))).map(([key]) => key));
+  const repeated = new Set([...seen].filter(([key, set]) => set.size >= Math.max(3, Math.floor(pages * (key.length >= 14 ? 0.25 : 0.4)))).map(([key]) => key));
   return items.filter((i) => !(edge(i) && repeated.has(clean(decodeText(i.str)).replace(/\d+/g, "#"))));
 }
 
@@ -148,6 +149,7 @@ const Q_HEADER = /^Q\.?\s*(\d{1,4})\b\s*[.):\-–]?\s*(.*)$/i;
 const NUM_HEADER = /^(\d{1,4})\s*[.)]\s+(\S.*)$/;
 const OPTION_MARK = /^\(?([A-Da-d])[).]\)?$/;
 const OPTION_INLINE = /^\(?([A-Da-d])[).]\s+(\S.*)$/;
+const SECTION_HEADING = /^(?:part|section)\s+[A-Z\d]+\s*[:.\-–—]\s*\S.*\(\s*Q\s*\d+\s*[–—-]\s*Q?\s*\d+\s*\)\s*$/i;
 const KEY_HEADING = /^(?:answer\s*key|answers?(?:\s*&\s*(?:explanations?|solutions?))?|solutions?\s*&?\s*answers?)\b/i;
 const INLINE_ANSWER = /^(?:ans(?:wer)?|correct\s*(?:answer|option))\s*[:.\-–]\s*\(?([A-Da-d])\)?\b\.?\s*(.*)$/i;
 const INLINE_EXPLANATION = /^(?:explanation|solution|sol|exp|reason)\s*[:.\-–]\s*(.*)$/i;
@@ -336,8 +338,8 @@ function readKeyTable(lines: Line[]): KeyEntry[] {
     // The number is everything left of the Answer column, the answer is one letter in it.
     const left = line.cells.filter((c) => c.x < ansX - 4).map((c) => c.str).join("");
     const num = /^Q?\.?\s*(\d{1,4})\s*$/i.exec(clean(left));
-    const letter = line.cells.find((c) => c.x >= ansX - 6 && c.x < explX - 6 && /^[A-Da-d]$/.test(c.str.trim()));
-    if (num && letter) rows.push({ number: Number(num[1]), correct: letter.str.trim().toUpperCase() as OptionLetter, page: line.page, y: line.y });
+    const letter = line.cells.find((c) => c.x >= ansX - 6 && c.x < explX - 6 && /^\(?[A-Da-d]\)?$/.test(c.str.trim()));
+    if (num && letter) rows.push({ number: Number(num[1]), correct: letter.str.trim().replace(/[()]/g, "").toUpperCase() as OptionLetter, page: line.page, y: line.y });
   }
   if (rows.length === 0) return [];
 
@@ -388,7 +390,8 @@ export function parseQuestionPdf(rawItems: TextItem[]): ParseResult {
 
   // The key starts at a heading like "Answer Key" that is not itself a question.
   const keyAt = lines.findIndex((l) => KEY_HEADING.test(l.text) && !Q_HEADER.test(l.text) && !INLINE_ANSWER.test(l.text) && !/:/.test(l.text) && l.text.length < 80);
-  const questionLines = keyAt < 0 ? lines : lines.slice(0, keyAt);
+  // A heading such as "Part B: Geometry (Q61 – Q120)" between two questions belongs to neither of them.
+  const questionLines = (keyAt < 0 ? lines : lines.slice(0, keyAt)).filter((l) => !SECTION_HEADING.test(l.text));
   const keyLines = keyAt < 0 ? [] : lines.slice(keyAt + 1);
 
   const blocks = splitBlocks(questionLines);
@@ -403,8 +406,8 @@ export function parseQuestionPdf(rawItems: TextItem[]): ParseResult {
   const byNumber = new Map(key.map((k) => [k.number, k]));
   let fromKey = 0;
   for (const q of questions) {
-    q.text = joinBrokenFormulas(q.text);
-    for (const letter of OPTION_LETTERS) q.options[letter] = joinBrokenFormulas(q.options[letter]);
+    q.text = stitchFormulas(joinBrokenFormulas(q.text));
+    for (const letter of OPTION_LETTERS) q.options[letter] = stitchFormulas(joinBrokenFormulas(q.options[letter]));
     const k = byNumber.get(q.number);
     if (k) {
       fromKey += 1;
@@ -416,7 +419,7 @@ export function parseQuestionPdf(rawItems: TextItem[]): ParseResult {
       q.flags.push(`The answer is ${q.correct}, but option ${q.correct} was not found.`);
     }
     if (!q.explanation) q.flags.push("No explanation was found.");
-    q.explanation = joinBrokenFormulas(q.explanation);
+    q.explanation = stitchFormulas(joinBrokenFormulas(q.explanation));
     q.flags.push(...mathFlags(q));
   }
 

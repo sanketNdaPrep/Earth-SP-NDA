@@ -32,6 +32,11 @@ interface G {
   /** Sits next to the following letter as an accent: a hat over i, j, k. */
   hatNext?: boolean;
   big?: boolean;
+  /** First half of a piece cut in two; the second half is the top of a fraction, not a continuation. */
+  cutBefore?: boolean;
+  /** For a fraction or root built here: how far up and down the whole piece reaches (y counts down). */
+  top?: number;
+  bottom?: number;
 }
 
 interface Tok {
@@ -117,7 +122,11 @@ function mapString(str: string, hat: { on: boolean }): string {
         i = j - 1;
         continue;
       }
-      if (word.length >= 4 || (word.length === 3 && SHORT_WORDS.has(word)) || (word.length === 2 && SHORT_WORDS.has(word))) {
+      const prevChar = chars.slice(0, i).join("").trimEnd().slice(-1);
+      const glued = (i > 0 && /\d/.test(chars[i - 1])) || (j < chars.length && /\d/.test(chars[j]));
+      const afterOperator = /[+\-−×·=<>(/]/.test(prevChar);
+      const shortWord = SHORT_WORDS.has(word.toLowerCase()) && !glued && !(word.length === 2 && afterOperator);
+      if (word.length >= 4 || (word.length === 3 && shortWord)) {
         out += `\\text{${word}} `;
         i = j - 1;
         continue;
@@ -209,12 +218,27 @@ function evidence(t: Tok): boolean {
   return MATH_CHAR.test(g.str) || hasControl(g.str);
 }
 
+/** A word of three letters or more, or a short common word ("is", "of"). Letters stuck to digits or signs are not words. */
+function hasRealWord(s: string): boolean {
+  for (const m of s.matchAll(/[A-Za-z]+/g)) {
+    const w = m[0];
+    const before = s[(m.index ?? 0) - 1];
+    const after = s[(m.index ?? 0) + w.length];
+    const stuck = (before !== undefined && /[\d]/.test(before)) || (after !== undefined && /[\d]/.test(after));
+    const prevOp = /[+\-−×·=<>(/]/.test(s.slice(0, m.index ?? 0).trimEnd().slice(-1));
+    if (FUNC_SET.has(w) || (w.length >= 3 && !stuck) || (SHORT_WORDS.has(w.toLowerCase()) && !stuck && !(w.length === 2 && prevOp))) return true;
+  }
+  return false;
+}
+
 function kindOf(t: Tok): Kind {
   if (evidence(t)) return "E";
   const s = t.g.str.trim();
   if (isOptionMarker(s)) return "T";
-  if (/^[\s\d().,;:+\-=<>|[\]{}/!?*'’"%]*$/.test(t.g.str)) return "N";
+  if (/^[\s\d().,;:+\-\u2212\u00b1\u00d7\u00f7=<>\u2264\u2265\u2260\u2248|[\]{}/!?*'’"%]*$/.test(t.g.str)) return "N";
   if (s.length === 1 && isLetter(s)) return "N";
+  // A short piece with no real word in it, like "5x + 6 = 0}" or "4(1)(9) =", is maths that carries on from the formula beside it.
+  if (s.length <= 24 && /[A-Za-z]/.test(s) && !hasRealWord(s) && !/^(?:Q\.?\s*\d|\d{1,3}[.)]\s)/i.test(s)) return "N";
   return "T";
 }
 
@@ -243,7 +267,12 @@ function tokensToLatex(toks: Tok[]): string {
   const lefts = (out.match(/\\left/g) ?? []).length;
   const rights = (out.match(/\\right/g) ?? []).length;
   if (lefts !== rights) out = out.replace(/\\left|\\right/g, "");
-  return out.replace(/\s+/g, " ").replace(/\{\s+/g, "{").replace(/\s+\}/g, "}").trim();
+  return out
+    .replace(/\s+/g, " ")
+    .replace(/\{\s+/g, "{")
+    .replace(/\s+\}/g, "}")
+    .replace(/=\s*\\Rightarrow\s*/g, "\\Longrightarrow ")
+    .trim();
 }
 
 /** Accents (a vector arrow, a hat) sit over the letter they belong to. */
@@ -261,6 +290,13 @@ function attachAccents(pool: G[]): G[] {
     const merged = copy(tail, { str: letter, latex: `${ACCENT[ch]}{${shown}}` });
     out.splice(out.indexOf(base), 1, ...(prefix ? [prefix, merged] : [merged]));
     acc.dead = true;
+    // |a⃗| is printed with its first bar on top of the letter. Put that bar back in front of it.
+    const bars = out.filter((g) => !g.dead && g.str.trim() === "|" && Math.abs(g.y - merged.y) <= 3);
+    const firstBar = bars.find((g) => g.x >= merged.x - 0.5 && g.x < endOf(merged) - 0.5);
+    if (firstBar) {
+      const at = out.indexOf(firstBar);
+      out[at] = copy(firstBar, { x: merged.x - firstBar.w - 0.2 });
+    }
   }
   return out.filter((g) => !g.dead);
 }
@@ -284,6 +320,20 @@ function buildTokens(input: G[], ref: number): Tok[] {
   // The sign is drawn taller than the line, so the bounds are placed around it, and its baseline is set between them.
   pool = pool.map((g) => {
     const s = g.str.trim();
+    // The integral sign of the big-symbol font is about half an em wide; the letter R is wider. Without limits it sits on the line of what follows.
+    if (s === "R" && !g.latex && g.size >= 6 && g.size < 9 && g.w <= g.size * 0.6) {
+      // The same sign set small, as part of a power: e^{∫P(x)dx}. It stays a small piece so it joins the power.
+      const after = pool.find((o) => o !== g && o.x >= endOf(g) - 1 && o.x - endOf(g) <= 6 && o.size < 9 && Math.abs(o.y - g.y) < 12 && o.str.trim() !== "");
+      return copy(g, { str: "∫", y: after ? after.y : g.y });
+    }
+    if (s === "R" && !g.latex && g.w <= g.size * 0.55 && g.size >= 9) {
+      const limits = pool.filter((o) => o !== g && o.size < g.size * 0.85 && o.x >= endOf(g) - 3.5 && o.x <= endOf(g) + 8 && Math.abs(o.y - g.y) < g.size * 1.7);
+      const ys = [...new Set(limits.map((o) => Math.round(o.y)))];
+      if (!(ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > 6)) {
+        const next = pool.filter((o) => o !== g && o.x >= endOf(g) - 1 && o.x - endOf(g) <= 16 && o.y - g.y >= -3 && o.y - g.y <= 14 && (o.str.trim() !== "" || Boolean(o.latex)) && !(o.size < g.size * 0.85 && !o.latex)).sort((a, b) => a.x - b.x)[0];
+        return copy(g, { str: "∫", big: true, y: next ? next.y : g.y });
+      }
+    }
     if ((s === "R" || s === "P" || s === "Q") && !g.latex) {
       const bounds = pool.filter((o) => o !== g && o.size < g.size * 0.85 && o.x >= endOf(g) - 3.5 && o.x <= endOf(g) + 8 && Math.abs(o.y - g.y) < g.size * 1.7);
       const ys = [...new Set(bounds.map((o) => Math.round(o.y)))];
@@ -320,7 +370,7 @@ function buildTokens(input: G[], ref: number): Tok[] {
       const gap = s.x - endOf(t.g);
       const dy = s.y - t.g.y;
       // Operators carry no scripts; tall brackets carry them higher up.
-      return gap >= GAP_BEFORE && gap <= GAP_AFTER && dy >= (t.g.big ? -12 : -9) && dy <= (t.g.big ? 16 : 5) && (t.g.big || Boolean(t.g.latex) || /[A-Za-z0-9)\]}'|ıȷ]\s*$/.test(t.g.str));
+      return gap >= GAP_BEFORE && gap <= GAP_AFTER && dy >= (t.g.big ? -12 : -9) && dy <= (t.g.big ? 16 : 5) && !/^\(?[A-Da-d][).]$/.test(t.g.str.trim()) && (t.g.big || Boolean(t.g.latex) || /[\p{L}\p{N})\]}'|]\s*$/u.test(t.g.str));
     });
     if (cands.length === 0) {
       // A small piece right before a letter is a prefix script (the n of nPr).
@@ -356,21 +406,171 @@ function buildTokens(input: G[], ref: number): Tok[] {
 // Fractions and roots from the drawn lines
 // ---------------------------------------------------------------------------------------------
 
-/** A matrix: rows of numbers split by "&", between a tall left bracket and a tall right bracket. */
-function applyMatrices(pool: G[]): void {
-  const rowRe = /^[0-9A-Za-z.+\-−]*(?:&[0-9A-Za-z.+\-−]*)+$/;
-  for (const left of pool.filter((g) => !g.dead && g.str.trim() === '"')) {
+const BRACKET_TOP_LEFT = new Set(['"', "\uf8ee"]);
+const BRACKET_TOP_RIGHT = new Set(["#", "\uf8f9"]);
+const FUNC_WORDS = /\b(?:sin|cos|tan|cot|sec|cosec|log|ln|min|max|lim)\b/g;
+
+/** A piece of a matrix row: no real words, so it is a cell of numbers and letters. */
+function isCellText(s: string): boolean {
+  return !/[A-Za-z]{3,}/.test(s.replace(FUNC_WORDS, ""));
+}
+
+/** The source prints a literal "&" between cells. Cut a piece at each one, spreading its width by character. */
+function splitAmp(g: G): G[] {
+  if (g.latex || !g.str.includes("&")) return [g];
+  const total = g.str.length || 1;
+  const out: G[] = [];
+  let pos = 0;
+  for (const part of g.str.split(/(&)/)) {
+    if (part === "") continue;
+    out.push(copy(g, { str: part, x: g.x + (g.w * pos) / total, w: (g.w * part.length) / total }));
+    pos += part.length;
+  }
+  return out;
+}
+
+const isMain = (g: G) => g.size >= 8.5 || Boolean(g.latex);
+
+/** Rows of an array: main pieces by baseline, small pieces (indices, powers) join the nearest row. */
+function buildRows(items: G[]): G[][] {
+  const rows: G[][] = [];
+  for (const g of items.filter(isMain).sort((a, b) => a.y - b.y)) {
+    const row = rows[rows.length - 1];
+    if (row && Math.abs(row[0].y - g.y) <= 4.2) row.push(g);
+    else rows.push([g]);
+  }
+  if (rows.length === 0) return [];
+  for (const g of items.filter((o) => !isMain(o))) {
+    const best = rows.reduce((a, r) => (Math.abs(r[0].y - g.y) < Math.abs(a[0].y - g.y) ? r : a));
+    if (Math.abs(best[0].y - g.y) <= 7.5) best.push(g);
+  }
+  return rows;
+}
+
+/** One row as LaTeX cells. Cells are split at "&" when the row has any, otherwise at wide gaps. */
+function rowCells(items: G[]): string[] {
+  const pieces = items
+    .flatMap(splitAmp)
+    .filter((p) => p.str.trim() !== "" || Boolean(p.latex))
+    .map((p) => (p.latex ? p : copy(p, { str: p.str.trim() })))
+    .sort((a, b) => a.x - b.x);
+  const hasAmp = pieces.some((p) => !p.latex && p.str === "&");
+  const cells: G[][] = [[]];
+  let last: G | undefined;
+  for (const p of pieces) {
+    if (!p.latex && p.str === "&") {
+      cells.push([]);
+      last = undefined;
+      continue;
+    }
+    if (!hasAmp && last && p.x - endOf(last) > 6 && isMain(p)) cells.push([]);
+    cells[cells.length - 1].push(p);
+    if (isMain(p)) last = p;
+  }
+  return cells.map((c) => (c.length ? renderGroup(c) : ""));
+}
+
+function arrayLatex(env: string, rows: G[][]): string {
+  const body = rows.map((r) => rowCells(r).join(" & ")).join(" \\\\ ");
+  return `\\begin{${env}} ${body} \\end{${env}}`;
+}
+
+function pushArray(pool: G[], env: string, rows: G[][], x: number, w: number, size: number): void {
+  const mid = (rows[0][0].y + rows[rows.length - 1][0].y) / 2;
+  pool.push({ x, w, y: mid, size, str: "", latex: arrayLatex(env, rows) });
+}
+
+/** Matrices, determinants and piecewise functions. The source prints "&" between cells; the brackets are tall pieces. */
+function applyArrays(pool: G[]): void {
+  // 1. Matrices between a tall left bracket and a tall right bracket.
+  for (const left of pool.filter((g) => !g.dead && BRACKET_TOP_LEFT.has(g.str.trim()))) {
+    if (left.dead) continue;
     const right = pool
-      .filter((g) => !g.dead && g.str.trim() === "#" && g.x > left.x && Math.abs(g.y - left.y) < 1.5)
+      .filter((g) => !g.dead && BRACKET_TOP_RIGHT.has(g.str.trim()) && g.x > left.x && Math.abs(g.y - left.y) < 1.5)
       .sort((a, b) => a.x - b.x)[0];
     if (!right) continue;
-    const rows = pool.filter((g) => !g.dead && rowRe.test(g.str.trim()) && g.x >= left.x && g.x <= right.x && g.y >= left.y - 2 && g.y <= left.y + left.size * 3.3);
+    const near = (g: G, ref: G) => Math.abs(g.x - ref.x) < 1.5 && g.y > left.y;
+    const bottomLeft = pool.filter((g) => !g.dead && g.str.trim() === "\uf8f0" && near(g, left)).sort((a, b) => a.y - b.y)[0];
+    const bottomRight = pool.filter((g) => !g.dead && g.str.trim() === "\uf8fb" && near(g, right)).sort((a, b) => a.y - b.y)[0];
+    const nextTop = pool
+      .filter((g) => !g.dead && g !== left && BRACKET_TOP_LEFT.has(g.str.trim()) && g.y > left.y + 3 && g.x < right.x + right.w && g.x + g.w > left.x)
+      .map((g) => g.y)
+      .sort((a, b) => a - b)[0];
+    const yMax = bottomLeft ? bottomLeft.y + left.size * 1.4 : Math.min(nextTop !== undefined ? nextTop - 3 : Infinity, left.y + left.size * 6);
+    const x0 = left.x + left.w - 0.5;
+    const x1 = right.x + 0.5;
+    const inside = pool.filter((g) => !g.dead && g !== left && g !== right && g !== bottomLeft && g !== bottomRight && !BRACKET_TOP_LEFT.has(g.str.trim()) && !BRACKET_TOP_RIGHT.has(g.str.trim()) && g.x >= x0 - 0.5 && g.x + g.w <= x1 + 0.5 && g.y >= left.y + 3 && g.y <= yMax);
+    const allRows = buildRows(inside);
+    const rows: G[][] = [];
+    for (const r of allRows) {
+      if (rows.length && r[0].y - rows[rows.length - 1][0].y > left.size * 2.05) break;
+      rows.push(r);
+    }
     if (rows.length === 0) continue;
-    rows.sort((a, b) => a.y - b.y);
-    const body = rows.map((r) => r.str.trim().split("&").map((c) => c.replace(/^-|^−/, "-")).join(" & ")).join(" \\\\ ");
-    for (const g of [...rows, left, right]) g.dead = true;
-    const mid = (rows[0].y + rows[rows.length - 1].y) / 2;
-    pool.push({ x: left.x, w: right.x + right.w - left.x, y: mid, size: left.size, str: "", latex: `\\begin{bmatrix} ${body} \\end{bmatrix}` });
+    const kept = new Set(rows.flat());
+    for (const g of inside) if (!kept.has(g)) inside.splice(inside.indexOf(g), 1);
+    pushArray(pool, "bmatrix", rows, left.x, right.x + right.w - left.x, left.size);
+    for (const g of [...inside, left, right, ...(bottomLeft ? [bottomLeft] : []), ...(bottomRight ? [bottomRight] : [])]) g.dead = true;
+  }
+
+  // 2. Rows split by "&" with no bracket pieces: a determinant, or a piecewise function with a brace.
+  const anchors = pool.filter((g) => !g.dead && !g.latex && g.str.includes("&") && g.str.trim().length <= 24 && isCellText(g.str)).sort((a, b) => a.y - b.y);
+  const used = new Set<G>();
+  for (const first of anchors) {
+    if (used.has(first) || first.dead) continue;
+    // Anchors in the same stack: close in height, and no more than a few cells apart sideways.
+    const group = [first];
+    used.add(first);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const a of anchors) {
+        if (used.has(a)) continue;
+        if (group.some((m) => Math.abs(m.y - a.y) <= 20 && Math.abs(m.x - a.x) <= 45)) {
+          group.push(a);
+          used.add(a);
+          grew = true;
+        }
+      }
+    }
+    const rowYs = [...new Set(group.map((g) => Math.round(g.y * 2) / 2))].sort((a, b) => a - b);
+    const lines: number[] = [];
+    for (const y of rowYs) if (lines.length === 0 || Math.abs(y - lines[lines.length - 1]) > 4.2) lines.push(y);
+    if (lines.length < 2) continue;
+    const base = (y: number) => pool.filter((g) => !g.dead && isMain(g) && Math.abs(g.y - y) <= 4.2 && (g.str.trim() !== "" || Boolean(g.latex)));
+    // How far each row reaches: walk from its anchors, over close neighbours that are not words, and stop at sentence marks.
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    for (const y of lines) {
+      const sameRow = base(y).sort((a, b) => a.x - b.x);
+      const seeds = sameRow.filter((g) => group.includes(g));
+      let lo = Math.min(...seeds.map((g) => g.x));
+      let hi = Math.max(...seeds.map((g) => endOf(g)));
+      for (let moved = true; moved; ) {
+        moved = false;
+        for (const g of sameRow) {
+          if (g.dead || !(isCellText(g.str) || g.latex) || /^[\s?.;:!]+$/.test(g.str)) continue;
+          if (endOf(g) < lo && lo - endOf(g) <= 4.5) {
+            lo = g.x;
+            moved = true;
+          } else if (g.x > hi && g.x - hi <= 4.5) {
+            hi = endOf(g);
+            moved = true;
+          }
+        }
+      }
+      x0 = Math.min(x0, lo);
+      x1 = Math.max(x1, hi);
+    }
+    const top = lines[0];
+    const bottom = lines[lines.length - 1];
+    const members = pool.filter((g) => !g.dead && g.x >= x0 - 0.5 && endOf(g) <= x1 + 0.5 && g.y >= top - 7.5 && g.y <= bottom + 7.5 && (g.str.trim() !== "" || Boolean(g.latex)) && !(g.size >= 8.5 && !g.latex && lines.every((y) => Math.abs(g.y - y) > 4.2)));
+    const rows = buildRows(members);
+    if (rows.length < 2) continue;
+    // A tall brace piece just left of the rows makes it a piecewise function.
+    const brace = pool.find((g) => !g.dead && /^[({\uf8f1\uf8f2\uf8f3]$/.test(g.str.trim()) && g.w >= 6 && g.x >= x0 - 16 && g.x < x0 && g.y >= top - 16 && g.y <= bottom);
+    pushArray(pool, brace ? "cases" : "vmatrix", rows, x0 - 3, x1 - x0 + 6, members[0]?.size ?? 10);
+    if (brace) brace.dead = true;
+    for (const g of members) g.dead = true;
   }
 }
 
@@ -387,14 +587,29 @@ function joinNotEqual(pool: G[]): void {
 
 function applyRules(pool: G[], rules: Rule[], body: number): void {
   const sorted = [...rules].filter((r) => r.x1 - r.x0 >= 2.5).sort((a, b) => a.x1 - a.x0 - (b.x1 - b.x0));
-  for (const r of sorted) {
+  for (let ri = 0; ri < sorted.length; ri += 1) {
+    const r = sorted[ri];
+    // Long lines (table borders, underlines) are never fraction bars, so they must not claim text from the real ones.
+    const pending = sorted.slice(ri).filter((p) => p.x1 - p.x0 <= 220);
+    /** Under or over which line a piece of text sits. Options stacked close together each keep their own fraction. */
+    const ownerOf = (g: G): Rule | undefined => {
+      let best: Rule | undefined;
+      for (const p of pending) {
+        if (!(g.x >= p.x0 - 3 && g.x < p.x1 + 0.5 && g.x + g.w * 0.5 <= p.x1 + 2.5)) continue;
+        if (!best || Math.abs(g.y - p.y) < Math.abs(g.y - best.y)) best = p;
+      }
+      return best;
+    };
     const live = pool.filter((g) => !g.dead);
     // A square root: its sign ends where the line begins.
-    const sign = live.find((g) => g.str.trim() === "√" && Math.abs(r.x0 - endOf(g)) <= 3.2 && r.y < g.y + g.size * 0.6 && r.y > g.y - g.size * 2.4);
+    // A tall root sign (p, q, r or s of the big-symbol font) is a full em wide; the letters of the same names are about half that.
+    const isBigRoot = (g: G) => /^[pqrs]$/.test(g.str.trim()) && g.size >= 9 && g.w >= g.size * 0.95;
+    const sign = live.find((g) => (g.str.trim() === "√" || isBigRoot(g)) && Math.abs(r.x0 - endOf(g)) <= 3.2 && r.y < g.y + g.size * 0.6 && r.y > g.y - g.size * 2.4);
+    const reach = sign && isBigRoot(sign) ? Math.max(sign.y + sign.size * 0.9 - r.y, sign.size * 1.05 + 2) : (sign?.size ?? 10) * 1.05 + 0.8;
     if (sign) {
       // The number under the root may be the first word of a longer piece of text.
       for (const g of live) {
-        if (g === sign || g.latex || g.x < r.x0 - 1.5 || g.x > r.x1 || !(g.y > r.y + 0.1 && g.y <= r.y + sign.size * 1.05 + 0.8)) continue;
+        if (g === sign || g.latex || g.x < r.x0 - 1.5 || g.x > r.x1 || !(g.y > r.y + 0.1 && g.y <= r.y + reach)) continue;
         // Cut where the line ends: at the first space, or after as many characters as fit under it.
         const per = g.w / Math.max(g.str.length, 1);
         const space = g.str.search(/\s/);
@@ -406,23 +621,61 @@ function applyRules(pool: G[], rules: Rule[], body: number): void {
         g.dead = true;
         pool.push(head, rest);
       }
-      const inside = pool.filter((g) => !g.dead && g !== sign && g.x >= r.x0 - 1.5 && g.x + g.w * 0.5 <= r.x1 + 1.5 && g.y > r.y + 0.1 && g.y <= r.y + sign.size * 1.05 + 0.8);
+      const underRule = (g: G) => (isBigRoot(sign) && g.latex && g.top !== undefined ? g.top > r.y - 1 && g.top < r.y + sign.size * 0.9 : g.y > r.y + 0.1 && g.y <= r.y + reach);
+      const inside = pool.filter((g) => !g.dead && g !== sign && g.x >= r.x0 - 1.5 && g.x + g.w * 0.5 <= r.x1 + 1.5 && underRule(g));
       if (inside.length > 0) {
-        const index = live.filter((g) => g !== sign && g.size < sign.size * 0.95 && g.x < sign.x + 1 && g.x >= sign.x - 8 && g.y < sign.y - 0.5 && g.y > sign.y - sign.size * 1.5);
+        // The small number printed over the hook of a root. One that belongs to a fraction bar close by is not an index.
+        const index = isBigRoot(sign) ? [] : live.filter((g) => {
+          if (g === sign || g.size >= sign.size * 0.95 || g.x >= sign.x + 1 || g.x < sign.x - 8 || endOf(g) > sign.x + 4.5) return false;
+          if (!(g.y < sign.y - 1.5 && g.y > sign.y - sign.size * 0.8)) return false;
+          const owner = ownerOf(g);
+          return !owner || owner === r || Math.abs(g.y - owner.y) > 8;
+        });
         const content = renderGroup(inside);
         const idx = index.length ? `[${renderGroup(index)}]` : "";
         for (const g of [...inside, ...index, sign]) g.dead = true;
         const ys = inside.map((g) => g.y);
-        pool.push({ x: sign.x - (index.length ? 4 : 0), w: r.x1 - sign.x, y: median(ys), size: Math.max(...inside.map((g) => g.size)), str: "", latex: `\\sqrt${idx}{${content}}` });
+        pool.push({ x: sign.x - (index.length ? 4 : 0), w: r.x1 - sign.x, y: median(ys), size: Math.max(...inside.map((g) => g.size)), str: "", latex: `\\sqrt${idx}{${content}}`, top: r.y - 1, bottom: Math.max(...inside.map((g) => g.bottom ?? g.y + g.size * 0.2)) });
         continue;
       }
     }
     // A fraction: something above the line and something below it.
-    const near = live.filter((g) => g.x >= r.x0 - 3 && g.x < r.x1 + 0.5 && g.x + g.w * 0.5 <= r.x1 + 2.5 && Math.abs(g.y - r.y) <= 24);
+    // Text that carries straight on from a line outside this bar ("(b) 2" then "π") is part of that line, not of this fraction.
+    const inRange = (g: G) => g.x >= r.x0 - 3 && g.x < r.x1 + 0.5 && g.x + g.w * 0.5 <= r.x1 + 2.5;
+    const continuesLine = (g: G) =>
+      live.some((h) => {
+        if (h === g || h.cutBefore || inRange(h) || Math.abs(h.y - g.y) > 1.5 || h.size < g.size * 0.9 || h.str.trim() === "") return false;
+        const before = g.x - endOf(h);
+        const after = h.x - endOf(g);
+        // Full-size words carrying on to the right ("Concept:" then more words) are a line of text. Small pieces are not judged by what follows.
+        const bodyish = g.size >= body * 0.95 && h.size >= body * 0.95;
+        return (before >= -1 && before <= 5) || (bodyish && after >= -1 && after <= 8);
+      });
+    const firstNear = live.filter((g) => inRange(g) && Math.abs(g.y - r.y) <= 24 && ownerOf(g) === r && !continuesLine(g) && (!g.big || (g.x >= r.x0 - 1 && g.x + g.w <= r.x1 + 1)));
+    // A small raised or lowered piece right after a full-size letter that lies outside this fraction is that letter's power or index ("e" then "2x" under a fraction).
+    const scriptOfOutside = new Set<G>();
+    for (let again = true; again; ) {
+      again = false;
+      for (const g of firstNear) {
+        if (scriptOfOutside.has(g) || g.size >= body * 0.9 || g.latex) continue;
+        const owner = live.find((h) => h !== g && !firstNear.includes(h) && /[\p{L}\p{N})\]}]\s*$/u.test(h.str) && !h.latex && !h.big && h.size >= body * 0.9 && g.x - endOf(h) >= -2.4 && g.x - endOf(h) <= 3.6 && ((h.y - g.y > 1.4 && h.y - g.y < 5) || (g.y - h.y > 0.9 && g.y - h.y < 3.4)));
+        const chained = live.some((h) => scriptOfOutside.has(h) && Math.abs(g.y - h.y) < 4 && g.x - endOf(h) >= -2.4 && g.x - endOf(h) <= 3.6);
+        if (owner || chained) {
+          scriptOfOutside.add(g);
+          again = true;
+        }
+      }
+    }
+    const awayFromBar = firstNear.filter((g) => !scriptOfOutside.has(g));
+    // Text of the line above or below is bigger than the parts of a small fraction and lies further from the bar than they do.
+    const smallest = Math.min(...awayFromBar.map((g) => g.size));
+    const near = awayFromBar.filter((g) => !(g.size > smallest * 1.25 && Math.abs(g.y - r.y) > 8 && !g.latex));
     if (near.length === 0) continue;
     const s0 = Math.max(...near.map((g) => g.size));
-    const num = near.filter((g) => g.y - r.y <= 0.8 && r.y - g.y <= s0 + 3.4);
-    const den = near.filter((g) => g.y - r.y > 0.8 && g.y - r.y <= s0 * 1.1 + 6.5);
+    // A finished fraction or root only joins this one when it sits close to the line, as a nested fraction does.
+    // One stacked right above (the next option in a list) is a separate piece.
+    const num = near.filter((g) => g.y - r.y <= 0.8 && r.y - g.y <= s0 + 3.4 && (g.bottom === undefined || r.y - g.bottom <= 5.2));
+    const den = near.filter((g) => g.y - r.y > 0.8 && g.y - r.y <= s0 * 1.1 + 6.5 && (g.top === undefined || g.top - r.y <= 5.2));
     if (num.length === 0 || den.length === 0) continue;
     // A real fraction bar is about as wide as the widest of its two parts. Table borders and underlines are not.
     const all = [...num, ...den];
@@ -432,7 +685,16 @@ function applyRules(pool: G[], rules: Rule[], body: number): void {
     const bottom = renderGroup(den);
     for (const g of [...num, ...den]) g.dead = true;
     const level = s0 <= body * 0.9 ? s0 / 0.73 : s0;
-    pool.push({ x: Math.min(...[...num, ...den].map((g) => g.x)), w: r.x1 - r.x0, y: r.y + AXIS * level, size: level, str: "", latex: `\\frac{${top}}{${bottom}}` });
+    pool.push({
+      x: Math.min(...[...num, ...den].map((g) => g.x)),
+      w: r.x1 - r.x0,
+      y: r.y + AXIS * level,
+      size: level,
+      str: "",
+      latex: `\\frac{${top}}{${bottom}}`,
+      top: Math.min(...num.map((g) => g.top ?? g.y - g.size * 0.72)),
+      bottom: Math.max(...den.map((g) => g.bottom ?? g.y + g.size * 0.2)),
+    });
   }
 }
 
@@ -467,11 +729,53 @@ function convertPage(items: TextItem[], rules: Rule[]): TextItem[] {
       }
       return { x: i.x, w: i.w, y: i.y, size: i.size ?? 10, str, orig: hatNext ? undefined : i, hatNext, big: hasControl(i.str) };
     });
+  // A small piece such as "1 3" can hold a power and the top of a fraction (cos^{-1}(3/5)); cut it where the space is when a fraction bar sits under the second part.
+  for (const g of [...gs]) {
+    if (g.size >= 8.5 || !/\S\s+\S/.test(g.str.trim())) continue;
+    const parts = g.str.trim().split(/\s+/);
+    if (parts.length !== 2) continue;
+    const total = g.str.trim().length;
+    const px = g.x + (g.w * (parts[0].length + 1)) / total;
+    const pw = (g.w * parts[1].length) / total;
+    const bar = rules.find((r) => r.y - g.y >= -1 && r.y - g.y <= 5 && px + pw / 2 >= r.x0 - 1 && px + pw / 2 <= r.x1 + 1);
+    if (!bar) continue;
+    g.dead = true;
+    gs.push({ ...g, dead: false, orig: undefined, str: parts[0], w: (g.w * parts[0].length) / total, cutBefore: true });
+    gs.push({ ...g, dead: false, orig: undefined, str: parts[1], x: px, w: pw });
+  }
+  // A tall bracket piece and a tall root sign can come as one piece of text. Pull the sign out on its own.
+  for (const g of [...gs]) {
+    const m = /^([\u0000-\u001f]+)([pqrs])$/.exec(g.str);
+    if (!m || g.w < g.size * 1.5) continue;
+    const signW = g.size;
+    g.dead = true;
+    gs.push({ ...g, dead: false, orig: undefined, str: m[1], w: g.w - signW, big: true });
+    gs.push({ ...g, dead: false, orig: undefined, str: m[2], x: g.x + g.w - signW, w: signW, big: false });
+  }
   const body = mode(gs.flatMap((g) => Array<number>(Math.max(1, g.str.length)).fill(Math.round(g.size * 10) / 10)));
-  const pool = [...gs];
+  const pool = gs.filter((g) => !g.dead);
   joinNotEqual(pool);
-  applyMatrices(pool);
   applyRules(pool, rules, body);
+  applyArrays(pool);
+
+  // Bars around a fraction, |x−3 over x+3|, are drawn as two wide blank pieces touching the fraction on either side.
+  for (const g of pool.filter((o) => !o.dead && o.latex?.startsWith("\\frac"))) {
+    const wide = (b: TextItem) => b.w >= 5.2 && b.w <= 8.2;
+    const left = blank.find((b) => wide(b) && Math.abs(b.x + b.w - g.x) <= 1.2 && Math.abs(b.y - g.y) <= 8);
+    const right = blank.find((b) => b !== left && wide(b) && Math.abs(b.x - (g.x + g.w)) <= 1.2 && Math.abs(b.y - g.y) <= 8);
+    // Stretched spaces around an equals sign look the same as the gaps where bars were drawn. Bars are not next to a relation.
+    const relation = (b: TextItem | undefined, side: "left" | "right") => {
+      if (!b) return false;
+      const edge = side === "left" ? b.x : b.x + b.w;
+      const outer = items.find((o) => o.str.trim() !== "" && Math.abs(o.y - b.y) <= 5 && (side === "left" ? Math.abs(o.x + o.w - edge) <= 1.5 : Math.abs(o.x - edge) <= 1.5));
+      return Boolean(outer && /^[=<>≤≥≈≠≡∼⇒⟹⟺⇔→]/.test(outer.str.trim()));
+    };
+    if (left && right && !relation(left, "left") && !relation(right, "right")) {
+      g.latex = `\\left|${g.latex}\\right|`;
+      g.x = left.x;
+      g.w = right.x + right.w - left.x;
+    }
+  }
 
   // Everything that is not part of a fraction or root yet.
   const toks = buildTokens(pool.filter((g) => !g.dead), body);
@@ -497,6 +801,11 @@ function convertPage(items: TextItem[], rules: Rule[]): TextItem[] {
   for (const original of rows) {
     const row = pullNeighbours(original.sort((a, b) => a.g.x - b.g.x));
     const kinds = row.map(kindOf);
+    for (let k = 1; k < row.length; k += 1) {
+      const t = row[k];
+      const p = row[k - 1];
+      if (kinds[k] === "T" && /^[A-Za-z]{1,2}$/.test(t.g.str.trim()) && !isOptionMarker(t.g.str) && kinds[k - 1] !== "T" && t.g.x - tokEnd(p) <= 3.6 && !p.g.latex && /[+\-−×·=(\d]$/.test(p.g.str.trim()) && !(/^(is|at|in|of|to|or|as)$/.test(t.g.str.trim()) && /[\d)]$/.test(p.g.str.trim()))) kinds[k] = "N";
+    }
     let i = 0;
     while (i < row.length) {
       if (kinds[i] === "T") {
@@ -598,7 +907,10 @@ function pullNeighbours(row: Tok[]): Tok[] {
         const f = FUNC_TAIL.exec(g.str);
         const num = NUM_TAIL.exec(g.str);
         const open = OPEN_TAIL.exec(g.str);
-        const hit = f ? { at: g.str.length - f[0].length + (f[0].length - f[1].length - (/\s*$/.exec(f[0])?.[0].length ?? 0)) } : num ? { at: g.str.lastIndexOf(num[1]) } : open ? { at: g.str.lastIndexOf(open[1]) } : null;
+        // An open bracket with only maths after it, "in (ax + by", is the start of the formula that follows.
+        const brk = /(\([^()]{1,30})$/.exec(g.str);
+        const brkHit = brk && !hasRealWord(brk[1]) ? { at: g.str.length - brk[1].length } : null;
+        const hit = f ? { at: g.str.length - f[0].length + (f[0].length - f[1].length - (/\s*$/.exec(f[0])?.[0].length ?? 0)) } : num ? { at: g.str.lastIndexOf(num[1]) } : open ? { at: g.str.lastIndexOf(open[1]) } : brkHit;
         if (!hit || hit.at <= 0 || hit.at >= g.str.length) break;
         const [rest, tail] = cut(g, hit.at, true);
         if (!rest.str.trim()) break;
@@ -615,8 +927,15 @@ function pullNeighbours(row: Tok[]): Tok[] {
 
 /** Writes one run of tokens as a single "$...$" piece. */
 function makeRun(run: Tok[], template: TextItem): TextItem[] {
-  const latex = tokensToLatex(run);
+  let latex = tokensToLatex(run);
   if (!latex) return [];
+  // Words printed one after the other are one piece of text, and "in" stuck to a number is the word.
+  for (let before = ""; before !== latex; ) {
+    before = latex;
+    latex = latex.replace(/\\text\{([^{}]*)\}\s+\\text\{/g, "\\text{$1 ");
+  }
+  latex = latex.replace(/([=.,;])\}/g, "}$1");
+  latex = latex.replace(/(\d)in(?=\s*\()/g, "$1\\ \\text{in}\\ ");
   const xs = run.map((t) => t.g.x);
   const ends = run.flatMap((t) => [endOf(t.g), ...t.sup.map(endOf), ...t.sub.map(endOf)]);
   const real = run.filter((t) => !t.g.latex);

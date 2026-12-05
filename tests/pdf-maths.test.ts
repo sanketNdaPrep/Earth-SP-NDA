@@ -38,7 +38,8 @@ describe("maths question PDF (LaTeX-made NDA mock)", async () => {
 
   it("joins equations broken around Greek letters and minus signs", () => {
     expect(squash(q(16).text)).toContain("$(a\\cos\\alpha,a\\sin\\alpha)$");
-    expect(squash(q(20).text)).toContain("\\sin^{-1}(-\\frac{\\sqrt{3}}{2})");
+    // Tall brackets in the PDF may come out as \left( \right); both draw the same.
+    expect(squash(q(20).text).replace(/\\left|\\right/g, "")).toContain("\\sin^{-1}(-\\frac{\\sqrt{3}}{2})");
   });
 
   it("says where each question sits on its page", () => {

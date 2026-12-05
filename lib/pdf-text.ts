@@ -70,6 +70,12 @@ async function readRules(page: PdfPageLike, ops: Record<string, number>, number:
 
 /** Reads the text and drawn lines of an open PDF and rebuilds the maths in it. */
 export async function readPdfDocument(doc: PdfDocLike, ops: Record<string, number>): Promise<TextItem[]> {
+  const { items, rules } = await readPdfPieces(doc, ops);
+  return mathify(items, rules);
+}
+
+/** The text pieces and drawn lines of an open PDF, before any maths is rebuilt. */
+export async function readPdfPieces(doc: PdfDocLike, ops: Record<string, number>): Promise<{ items: TextItem[]; rules: Rule[] }> {
   const items: TextItem[] = [];
   const rules: Rule[] = [];
   for (let number = 1; number <= doc.numPages; number += 1) {
@@ -87,7 +93,7 @@ export async function readPdfDocument(doc: PdfDocLike, ops: Record<string, numbe
     }
     page.cleanup();
   }
-  return mathify(items, rules);
+  return { items, rules };
 }
 
 /**
