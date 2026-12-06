@@ -252,6 +252,8 @@ function tokenLatex(t: Tok, hat: { on: boolean }): string {
   let base = t.g.latex ?? mapString(t.g.str, hat);
   if (t.pre?.length) base = `{}^{${renderGroup(t.pre)}}${base}`;
   if (t.g.hatNext) hat.on = true;
+  // A value written at the foot of a fraction is the point where its bar is evaluated: dy/dx at x = x0.
+  if (t.sub.length && t.g.latex?.startsWith("\\frac")) base = `\\left.${base}\\right|`;
   if (t.sub.length) base += `_{${renderGroup(t.sub)}}`;
   if (t.sup.length) base += `^{${renderGroup(t.sup)}}`;
   return base;
@@ -344,7 +346,7 @@ function buildTokens(input: G[], ref: number): Tok[] {
     }
     return g;
   });
-  const isBase = (g: G) => g.size >= ref * 0.88 || Boolean(g.latex) || g.big;
+  const isBase = (g: G) => g.size >= ref * 0.88 || (Boolean(g.latex) && g.size >= ref * 0.75) || g.big;
   const toks: Tok[] = pool.filter(isBase).sort((a, b) => a.x - b.x).map((g) => ({ g, sup: [], sub: [] }));
   const small = pool.filter((g) => !isBase(g)).sort((a, b) => a.x - b.x);
   const chains: { tok: Tok; dir: "up" | "down"; items: G[]; end: number }[] = [];
@@ -356,7 +358,7 @@ function buildTokens(input: G[], ref: number): Tok[] {
       const c = chains[i];
       const gap = s.x - c.end;
       if (gap < GAP_BEFORE || gap > GAP_AFTER) continue;
-      if (Math.abs(s.y - c.tok.g.y) > c.tok.g.size * 1.3 + 3) continue;
+      if (Math.abs(s.y - c.tok.g.y) > (c.tok.g.big ? c.tok.g.size * 1.3 + 3 : c.tok.g.size * 0.95 + 2)) continue;
       // A smaller piece right after the chain is a script of the chain's last piece, wherever it sits vertically.
       const last = c.items[c.items.length - 1];
       if (direction(s.y - c.tok.g.y) !== c.dir && !(s.size < last.size * 0.9)) continue;
@@ -370,8 +372,14 @@ function buildTokens(input: G[], ref: number): Tok[] {
       const gap = s.x - endOf(t.g);
       const dy = s.y - t.g.y;
       // Operators carry no scripts; tall brackets carry them higher up.
-      return gap >= GAP_BEFORE && gap <= GAP_AFTER && dy >= (t.g.big ? -12 : -9) && dy <= (t.g.big ? 16 : 5) && !/^\(?[A-Da-d][).]$/.test(t.g.str.trim()) && (t.g.big || Boolean(t.g.latex) || /[\p{L}\p{N})\]}'|]\s*$/u.test(t.g.str));
+      return gap >= GAP_BEFORE && gap <= (t.g.latex?.startsWith("\\frac") ? 6.5 : GAP_AFTER) && dy >= (t.g.big ? -12 : -9) && dy <= (t.g.big ? 16 : t.g.latex?.startsWith("\\frac") ? 9 : 5) && !/^\(?[A-Da-d][).]$/.test(t.g.str.trim()) && (t.g.big || Boolean(t.g.latex) || /[\p{L}\p{N})\]}'|]\s*$/u.test(t.g.str));
     });
+    // A small raised piece between a word and a capital letter ("of" ²²C_n) belongs to the letter: it is the 22 of 22Cn, not the power of "f".
+    const prefixTarget = toks.find((t) => t.g.x - endOf(s) >= -2.4 && t.g.x - endOf(s) <= 2.4 && direction(s.y - t.g.y) === "up" && Math.abs(s.y - t.g.y) <= t.g.size * 1.3 + 3 && /^[A-Z]/.test(t.g.str.trim()));
+    if (prefixTarget && cands.length > 0 && cands.every((t) => /(^|\s)[A-Za-z]{2,}$/.test(t.g.str.trim()) && !FUNC_SET.has(t.g.str.trim().split(/\s+/).pop() ?? ""))) {
+      (prefixTarget.pre ??= []).push(s);
+      continue;
+    }
     if (cands.length === 0) {
       // A small piece right before a letter is a prefix script (the n of nPr).
       const after = toks.find((t) => t.g.x - endOf(s) >= -2.4 && t.g.x - endOf(s) <= 2.4 && direction(s.y - t.g.y) === "up" && Math.abs(s.y - t.g.y) <= t.g.size * 1.3 + 3);
@@ -508,9 +516,9 @@ function applyArrays(pool: G[]): void {
     }
     if (rows.length === 0) continue;
     const kept = new Set(rows.flat());
-    for (const g of inside) if (!kept.has(g)) inside.splice(inside.indexOf(g), 1);
+    const used = inside.filter((g) => kept.has(g));
     pushArray(pool, "bmatrix", rows, left.x, right.x + right.w - left.x, left.size);
-    for (const g of [...inside, left, right, ...(bottomLeft ? [bottomLeft] : []), ...(bottomRight ? [bottomRight] : [])]) g.dead = true;
+    for (const g of [...used, left, right, ...(bottomLeft ? [bottomLeft] : []), ...(bottomRight ? [bottomRight] : [])]) g.dead = true;
   }
 
   // 2. Rows split by "&" with no bracket pieces: a determinant, or a piecewise function with a brace.
@@ -596,6 +604,13 @@ function applyRules(pool: G[], rules: Rule[], body: number): void {
       let best: Rule | undefined;
       for (const p of pending) {
         if (!(g.x >= p.x0 - 3 && g.x < p.x1 + 0.5 && g.x + g.w * 0.5 <= p.x1 + 2.5)) continue;
+        // A small piece sits close over the bar it is the top of; one much higher belongs to the line below it.
+        if (!g.latex && g.size >= 6 && g.size < 8.5 && p.y - g.y > g.size * 0.62 + 0.9) continue;
+        // Parts of a fraction inside a fraction are the smallest print. They belong to the narrowest bar close to them, not the one nearest.
+        if (g.size < 6 && best && Math.abs(g.y - p.y) <= 7 && Math.abs(g.y - best.y) <= 7) {
+          if (p.x1 - p.x0 < best.x1 - best.x0) best = p;
+          continue;
+        }
         if (!best || Math.abs(g.y - p.y) < Math.abs(g.y - best.y)) best = p;
       }
       return best;
@@ -644,7 +659,7 @@ function applyRules(pool: G[], rules: Rule[], body: number): void {
     const inRange = (g: G) => g.x >= r.x0 - 3 && g.x < r.x1 + 0.5 && g.x + g.w * 0.5 <= r.x1 + 2.5;
     const continuesLine = (g: G) =>
       live.some((h) => {
-        if (h === g || h.cutBefore || inRange(h) || Math.abs(h.y - g.y) > 1.5 || h.size < g.size * 0.9 || h.str.trim() === "") return false;
+        if (h === g || h.big || h.cutBefore || inRange(h) || Math.abs(h.y - g.y) > 1.5 || h.size < g.size * 0.9 || h.size > g.size * 1.8 || h.str.trim() === "") return false;
         const before = g.x - endOf(h);
         const after = h.x - endOf(g);
         // Full-size words carrying on to the right ("Concept:" then more words) are a line of text. Small pieces are not judged by what follows.
@@ -666,16 +681,24 @@ function applyRules(pool: G[], rules: Rule[], body: number): void {
         }
       }
     }
-    const awayFromBar = firstNear.filter((g) => !scriptOfOutside.has(g));
-    // Text of the line above or below is bigger than the parts of a small fraction and lies further from the bar than they do.
-    const smallest = Math.min(...awayFromBar.map((g) => g.size));
-    const near = awayFromBar.filter((g) => !(g.size > smallest * 1.25 && Math.abs(g.y - r.y) > 8 && !g.latex));
-    if (near.length === 0) continue;
-    const s0 = Math.max(...near.map((g) => g.size));
-    // A finished fraction or root only joins this one when it sits close to the line, as a nested fraction does.
-    // One stacked right above (the next option in a list) is a separate piece.
-    const num = near.filter((g) => g.y - r.y <= 0.8 && r.y - g.y <= s0 + 3.4 && (g.bottom === undefined || r.y - g.bottom <= 5.2));
-    const den = near.filter((g) => g.y - r.y > 0.8 && g.y - r.y <= s0 * 1.1 + 6.5 && (g.top === undefined || g.top - r.y <= 5.2));
+    // The top and bottom of the fraction, leaving out small pieces that are the power of a letter beside it. When that leaves no fraction, they were the numerator after all.
+    const parts = (leaveOutScripts: boolean) => {
+      const awayFromBar = firstNear.filter((g) => !(leaveOutScripts && scriptOfOutside.has(g)));
+      // Text of the line above or below is bigger than the parts of a small fraction and lies further from the bar than they do.
+      const smallest = Math.min(...awayFromBar.map((g) => g.size));
+      const near = awayFromBar.filter((g) => !(g.size > smallest * 1.25 && Math.abs(g.y - r.y) > 8 && !g.latex));
+      if (near.length === 0) return null;
+      const s0 = Math.max(...near.map((g) => g.size));
+      // A finished fraction or root only joins this one when it sits close to the line, as a nested fraction does.
+      // One stacked right above (the next option in a list) is a separate piece.
+      const num = near.filter((g) => g.y - r.y <= 0.8 && r.y - g.y <= s0 + 3.4 && (g.bottom === undefined || r.y - g.bottom <= 5.2));
+      const den = near.filter((g) => g.y - r.y > 0.8 && g.y - r.y <= s0 * 1.1 + 6.5 && (g.top === undefined || g.top - r.y <= 5.2));
+      return { s0, num, den };
+    };
+    let found = parts(true);
+    if ((!found || found.num.length === 0 || found.den.length === 0) && scriptOfOutside.size > 0) found = parts(false);
+    if (!found) continue;
+    const { s0, num, den } = found;
     if (num.length === 0 || den.length === 0) continue;
     // A real fraction bar is about as wide as the widest of its two parts. Table borders and underlines are not.
     const all = [...num, ...den];
@@ -727,7 +750,10 @@ function convertPage(items: TextItem[], rules: Rule[]): TextItem[] {
         str = str.replace(/ˆ\s*$/, "");
         hatNext = true;
       }
-      return { x: i.x, w: i.w, y: i.y, size: i.size ?? 10, str, orig: hatNext ? undefined : i, hatNext, big: hasControl(i.str) };
+      // The tall square brackets of the big-symbol font come out as the letters h and i. A real h or i is not 4.7 wide at this size.
+      const tallSquare = /^[hi]$/.test(str.trim()) && (i.size ?? 10) >= 9 && i.w >= (i.size ?? 10) * 0.44 && i.w <= (i.size ?? 10) * 0.5;
+      if (tallSquare) str = str.trim() === "h" ? "\u0002" : "\u0003";
+      return { x: i.x, w: i.w, y: i.y, size: i.size ?? 10, str, orig: hatNext ? undefined : i, hatNext, big: hasControl(str) };
     });
   // A small piece such as "1 3" can hold a power and the top of a fraction (cos^{-1}(3/5)); cut it where the space is when a fraction bar sits under the second part.
   for (const g of [...gs]) {
@@ -935,6 +961,7 @@ function makeRun(run: Tok[], template: TextItem): TextItem[] {
     latex = latex.replace(/\\text\{([^{}]*)\}\s+\\text\{/g, "\\text{$1 ");
   }
   latex = latex.replace(/([=.,;])\}/g, "}$1");
+  latex = latex.replace(/¯\s*([A-Za-z])/g, "\\bar{$1}");
   latex = latex.replace(/(\d)in(?=\s*\()/g, "$1\\ \\text{in}\\ ");
   const xs = run.map((t) => t.g.x);
   const ends = run.flatMap((t) => [endOf(t.g), ...t.sup.map(endOf), ...t.sub.map(endOf)]);
