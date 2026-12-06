@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
+import { FullscreenButton, useFullscreen } from "@/components/ui/use-fullscreen";
+import { DEFAULT_ZOOM, stepZoom } from "@/lib/pdf-view";
 import { downloadPicture, downloadSourcePdf } from "@/components/flashcards/download";
 import { pictureUrl } from "@/components/flashcards/picture-url";
 import { pdfDownloadName } from "@/lib/pdf-upload";
@@ -26,6 +28,17 @@ interface PictureViewerProps {
 /** A full-screen look at one picture, with next and previous. Esc closes it, the arrow keys move. */
 export function PictureViewer({ items, index, label, onIndex, onClose, fileName, onPdfView, pdfBusy }: PictureViewerProps) {
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const full = useFullscreen(rootRef);
+  const toggleFull = full.toggle;
+  const [zoom, setZoom] = React.useState(DEFAULT_ZOOM);
+  const go = React.useCallback(
+    (next: number) => {
+      setZoom(1);
+      onIndex(next);
+    },
+    [onIndex],
+  );
   const item = items[index];
   const [saving, setSaving] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
@@ -72,24 +85,39 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onIndex(stepIndex(index, 1, items.length));
-      if (e.key === "ArrowLeft") onIndex(stepIndex(index, -1, items.length));
+      if (e.key === "ArrowRight") go(stepIndex(index, 1, items.length));
+      if (e.key === "ArrowLeft") go(stepIndex(index, -1, items.length));
+      if (e.key === "+" || e.key === "=") setZoom((z) => stepZoom(z, 1));
+      if (e.key === "-") setZoom((z) => Math.max(1, stepZoom(z, -1)));
+      if (e.key === "f" || e.key === "F") toggleFull();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, items.length, onIndex, onClose]);
+  }, [index, items.length, go, onClose, toggleFull]);
 
   if (!item) return null;
   const many = items.length > 1;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Flashcard picture" className="fixed inset-0 z-50 flex flex-col bg-navy-950/95 backdrop-blur-sm">
+    <div ref={rootRef} role="dialog" aria-modal="true" aria-label="Flashcard picture" className="fixed inset-0 z-50 flex flex-col bg-navy-950/95 backdrop-blur-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-steel-700/60 px-4 py-3">
         <div className="min-w-0">
           <p className="truncate font-mono text-xs font-semibold uppercase tracking-wider text-gold-300">{label(item)}</p>
           {many ? <p className="font-mono text-xs text-steel-300">{index + 1} of {items.length}</p> : null}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex items-center gap-1" role="group" aria-label="Zoom">
+            <Button variant="outline" size="icon" onClick={() => setZoom((z) => Math.max(1, stepZoom(z, -1)))} aria-label="Zoom out" disabled={zoom <= 1}>
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <path d="M5 12h14" />
+              </svg>
+            </Button>
+            <span className="w-12 text-center font-mono text-xs text-steel-300">{Math.round(zoom * 100)}%</span>
+            <Button variant="outline" size="icon" onClick={() => setZoom((z) => stepZoom(z, 1))} aria-label="Zoom in">
+              <Icons.plus className="size-4" aria-hidden />
+            </Button>
+          </div>
+          <FullscreenButton active={full.active} supported={full.supported} onToggle={full.toggle} />
           {onPdfView ? (
             <Button variant="secondary" size="sm" onClick={onPdfView} loading={pdfBusy} disabled={pdfBusy}>
               <Icons.book className="size-4" aria-hidden />
@@ -121,18 +149,26 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
         </p>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 items-center justify-center p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pictureUrl(item.image_path)} alt={item.caption || label(item)} className="max-h-full max-w-full rounded-control object-contain" />
+      <div className="min-h-0 flex-1 overflow-auto p-4" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
+        <div className={zoom <= 1 ? "flex h-full items-center justify-center" : "mx-auto w-max min-w-full"}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={pictureUrl(item.image_path)}
+            alt={item.caption || label(item)}
+            onDoubleClick={() => setZoom((z) => (z >= 2 ? 1 : 2))}
+            className={zoom <= 1 ? "max-h-full max-w-full rounded-control object-contain" : "mx-auto block h-auto max-w-none rounded-control"}
+            style={zoom <= 1 ? undefined : { width: `${zoom * 100}%` }}
+          />
+        </div>
       </div>
 
       {many ? (
         <div className="flex items-center justify-center gap-3 border-t border-steel-700/60 px-4 py-3">
-          <Button variant="outline" onClick={() => onIndex(stepIndex(index, -1, items.length))} aria-label="Previous picture">
+          <Button variant="outline" onClick={() => go(stepIndex(index, -1, items.length))} aria-label="Previous picture">
             <Icons.arrowLeft className="size-4" aria-hidden />
             Previous
           </Button>
-          <Button variant="primary" onClick={() => onIndex(stepIndex(index, 1, items.length))} aria-label="Next picture">
+          <Button variant="primary" onClick={() => go(stepIndex(index, 1, items.length))} aria-label="Next picture">
             Next
             <Icons.arrowRight className="size-4" aria-hidden />
           </Button>

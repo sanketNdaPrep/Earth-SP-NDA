@@ -54,7 +54,7 @@ export async function openPdf(file: File): Promise<OpenPdf> {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvas, canvasContext: ctx, viewport }).promise;
       page.cleanup();
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.93));
       canvas.width = 0;
       if (!blob) throw new Error(`Page ${number} could not be converted.`);
       return blob;

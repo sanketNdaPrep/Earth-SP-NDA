@@ -4,6 +4,7 @@ import * as React from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
+import { FullscreenButton, useFullscreen } from "@/components/ui/use-fullscreen";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ZOOM, pageAtOffset, pageHeightFor, pdfFileName, stepZoom } from "@/lib/pdf-view";
 
@@ -33,6 +34,8 @@ type PageSize = { w: number; h: number };
 export function PdfViewer({ url, title, onClose, onDownload, extra, className }: PdfViewerProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const full = useFullscreen(rootRef);
   const [doc, setDoc] = React.useState<PDFDocumentProxy | null>(null);
   const [sizes, setSizes] = React.useState<PageSize[]>([]);
   const [problem, setProblem] = React.useState<string | null>(null);
@@ -98,6 +101,8 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
     setPage(pageAtOffset(el.scrollTop + el.clientHeight / 3, heights, GAP));
   }, [heights]);
 
+  const toggleFull = full.toggle;
+
   // Lock the page behind, close with Esc, zoom with + and -.
   React.useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -108,6 +113,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
       if (e.key === "Escape") onClose();
       if (e.key === "+" || e.key === "=") setZoom((z) => stepZoom(z, 1));
       if (e.key === "-") setZoom((z) => stepZoom(z, -1));
+      if (e.key === "f" || e.key === "F") toggleFull();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -115,7 +121,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
       document.body.style.overflow = overflow;
       opener?.focus?.();
     };
-  }, [onClose]);
+  }, [onClose, toggleFull]);
 
   const download = async () => {
     setSaving(true);
@@ -142,7 +148,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
 
   const total = sizes.length;
   return (
-    <div role="dialog" aria-modal="true" aria-label={title} className={cn("fixed inset-0 z-50 flex flex-col bg-navy-950", className)}>
+    <div ref={rootRef} role="dialog" aria-modal="true" aria-label={title} className={cn("fixed inset-0 z-50 flex flex-col bg-navy-950", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-steel-700/60 bg-navy-900 px-3 py-2.5 sm:px-4">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{title}</p>
@@ -163,6 +169,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
             </Button>
           </div>
           {extra}
+          <FullscreenButton active={full.active} supported={full.supported} onToggle={full.toggle} />
           <Button variant="primary" size="sm" onClick={() => void download()} loading={saving} disabled={saving}>
             <Icons.download className="size-4" aria-hidden />
             Download
@@ -242,14 +249,21 @@ function PdfPage({ doc, number, width, height, pdfWidth, root }: { doc: PDFDocum
       try {
         const p = await doc.getPage(number);
         if (cancelled) return;
-        const ratio = Math.min(2, window.devicePixelRatio || 1);
+        const ratio = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
         const viewport = p.getViewport({ scale: (width / pdfWidth) * ratio });
-        canvas.width = Math.round(viewport.width);
-        canvas.height = Math.round(viewport.height);
-        const ctx = canvas.getContext("2d");
+        // Draw off screen, then swap in, so the old picture stays visible until the sharp one is ready.
+        const work = document.createElement("canvas");
+        work.width = Math.round(viewport.width);
+        work.height = Math.round(viewport.height);
+        const ctx = work.getContext("2d");
         if (!ctx) return;
-        task = p.render({ canvas, canvasContext: ctx, viewport });
+        task = p.render({ canvas: work, canvasContext: ctx, viewport });
         await task.promise;
+        if (cancelled) return;
+        canvas.width = work.width;
+        canvas.height = work.height;
+        canvas.getContext("2d")?.drawImage(work, 0, 0);
+        work.width = 0;
         p.cleanup();
       } catch {
         // A cancelled draw (scrolled away or zoomed) is normal.

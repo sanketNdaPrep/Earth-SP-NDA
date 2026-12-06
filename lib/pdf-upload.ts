@@ -4,8 +4,8 @@
 export const PDF_MAX_BYTES = 50 * 1024 * 1024;
 /** Every page becomes a picture in the browser, so very long PDFs are split by the admin first. */
 export const PDF_MAX_PAGES = 80;
-/** Longest side of a page picture, in pixels. Sharp on a phone without being heavy. */
-export const PAGE_LONG_SIDE = 1600;
+/** Longest side of a page picture, in pixels. Sharp when zoomed on a phone or a big screen. */
+export const PAGE_LONG_SIDE = 2600;
 
 export function isPdf(file: Pick<File, "type" | "name">): boolean {
   return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
