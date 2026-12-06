@@ -216,7 +216,8 @@ function tidyPrint(text: string): string {
     .replace(/\s*=\s*\$\s*⇒/g, "$ ⟹")
     .replace(/\s=\s*⇒/g, " ⟹")
     .replace(/⇐\s*⇒/g, "⇔")
-    .replace(/(\d)\.\s+(\d)/g, "$1.$2");
+    .replace(/(\d)\.\s+(\d)/g, "$1.$2")
+    .replace(/\{([^{}$]*)\$([^$]*?)\\\}\$/g, "$\\{$1$2\\}$");
 }
 
 function stitchInner(text: string): string {

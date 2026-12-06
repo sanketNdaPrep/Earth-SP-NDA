@@ -641,7 +641,7 @@ function applyRules(pool: G[], rules: Rule[], body: number): void {
       if (inside.length > 0) {
         // The small number printed over the hook of a root. One that belongs to a fraction bar close by is not an index.
         const index = isBigRoot(sign) ? [] : live.filter((g) => {
-          if (g === sign || g.size >= sign.size * 0.95 || g.x >= sign.x + 1 || g.x < sign.x - 8 || endOf(g) > sign.x + 4.5) return false;
+          if (g === sign || g.size >= sign.size * 0.95 || g.x >= sign.x + 1 || g.x < sign.x - 8 || endOf(g) > sign.x + 4.5 || endOf(g) < sign.x - 1.2) return false;
           if (!(g.y < sign.y - 1.5 && g.y > sign.y - sign.size * 0.8)) return false;
           const owner = ownerOf(g);
           return !owner || owner === r || Math.abs(g.y - owner.y) > 8;
