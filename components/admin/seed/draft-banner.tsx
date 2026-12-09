@@ -26,7 +26,7 @@ export function DraftBanner({ pendingDraft, onRestore, onDiscard }: DraftBannerP
           <p className="font-bold text-xs uppercase tracking-wider text-gold-400">
             Unsaved Local Draft Found
           </p>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-steel-100">
             Autosaved at {formattedTime}. Would you like to restore your progress?
           </p>
         </div>

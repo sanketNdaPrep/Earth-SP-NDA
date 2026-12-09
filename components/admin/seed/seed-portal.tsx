@@ -33,7 +33,7 @@ export function SeedPortal() {
   const bulk = useBulkImport(form);
 
   return (
-    <div className="min-h-screen bg-navy-950 text-slate-100 p-4 sm:p-6 lg:p-8 font-sans">
+    <div className="min-h-screen bg-navy-950 text-steel-100 p-4 sm:p-6 lg:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Top Header */}
         <SeedHeader moduleCount={form.moduleCount} />

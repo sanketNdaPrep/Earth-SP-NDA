@@ -13,7 +13,7 @@ export function SessionLog({ session }: SessionLogProps) {
   return (
     <div className="p-4 rounded-lg bg-navy-900 border border-steel-700/60 mb-6 space-y-3">
       <div className="flex items-center justify-between border-b border-steel-700/40 pb-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+        <span className="text-xs font-bold uppercase tracking-wider text-steel-100">
           Current Session Activity Log
         </span>
         <span className="text-[10px] font-mono text-emerald-400">
@@ -25,20 +25,20 @@ export function SessionLog({ session }: SessionLogProps) {
         {session.map((entry, idx) => (
           <div
             key={idx}
-            className="p-2.5 rounded bg-navy-950 border border-steel-800 flex items-start justify-between gap-3 text-xs"
+            className="p-2.5 rounded bg-navy-950 border border-steel-700 flex items-start justify-between gap-3 text-xs"
           >
             <div className="space-y-0.5 overflow-hidden">
               <div className="flex items-center gap-2">
                 <span className="font-mono font-bold text-gold-400">
                   #{entry.n}
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[10px] font-mono text-steel-300">
                   {entry.topic}
                 </span>
               </div>
-              <p className="text-slate-300 font-mono truncate">{entry.text}</p>
+              <p className="text-steel-100 font-mono truncate">{entry.text}</p>
             </div>
-            <span className="text-[10px] font-mono text-slate-500 whitespace-nowrap">
+            <span className="text-[10px] font-mono text-steel-500 whitespace-nowrap">
               {new Date(entry.at).toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit',

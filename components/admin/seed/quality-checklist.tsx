@@ -15,7 +15,7 @@ export function QualityChecklist({ checks }: QualityChecklistProps) {
   return (
     <div className="p-4 rounded-lg bg-navy-900 border border-steel-700/60 mb-6 space-y-3">
       <div className="flex items-center justify-between border-b border-steel-700/40 pb-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+        <span className="text-xs font-bold uppercase tracking-wider text-steel-100">
           Quality & Formatting Checklist
         </span>
         <div className="flex items-center gap-2 text-[10px] font-mono">
@@ -27,7 +27,7 @@ export function QualityChecklist({ checks }: QualityChecklistProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {checks.map((check) => {
-          let badgeStyle = 'bg-emerald-950/40 text-emerald-400 border-emerald-500/30';
+          let badgeStyle = 'bg-emerald-400/10 text-emerald-400 border-emerald-400/30';
           let icon = '✓';
 
           if (check.state === 'fail') {

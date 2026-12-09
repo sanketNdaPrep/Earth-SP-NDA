@@ -23,10 +23,10 @@ export function BulkImportPanel({ bulk }: BulkImportPanelProps) {
       <div className="p-4 rounded-lg bg-navy-900 border border-steel-700/60 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-steel-700/40 pb-3">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-steel-100">
               Bulk Batch Question Importer
             </h2>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-steel-300">
               Paste formatted text or upload a JSON/TXT file to seed up to 200 questions at once.
             </p>
           </div>
@@ -49,12 +49,12 @@ export function BulkImportPanel({ bulk }: BulkImportPanelProps) {
         </div>
 
         {bulk.fileName && (
-          <div className="flex items-center justify-between p-2 rounded bg-navy-950 border border-steel-800 text-xs">
-            <span className="font-mono text-slate-300">File: {bulk.fileName}</span>
+          <div className="flex items-center justify-between p-2 rounded bg-navy-950 border border-steel-700 text-xs">
+            <span className="font-mono text-steel-100">File: {bulk.fileName}</span>
             <button
               type="button"
               onClick={bulk.clear}
-              className="text-slate-400 hover:text-white text-[11px]"
+              className="text-steel-300 hover:text-white text-[11px]"
             >
               Clear
             </button>
@@ -66,11 +66,11 @@ export function BulkImportPanel({ bulk }: BulkImportPanelProps) {
           onChange={(e) => bulk.setText(e.target.value)}
           rows={12}
           placeholder="Paste bulk questions here using Q:, A:, B:, C:, D:, Ans:, Exp: format..."
-          className="w-full p-3 text-xs rounded bg-navy-950 border border-steel-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono leading-relaxed"
+          className="w-full p-3 text-xs rounded bg-navy-950 border border-steel-700 text-white placeholder-steel-500 focus:outline-none focus:border-gold-400 font-mono leading-relaxed"
         />
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
-          <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-xs text-steel-100 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={bulk.skipDuplicates}

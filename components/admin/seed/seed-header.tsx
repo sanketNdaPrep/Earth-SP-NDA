@@ -16,13 +16,13 @@ export function SeedHeader({ moduleCount }: SeedHeaderProps) {
             Admin Question Seeding Portal
           </h1>
         </div>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-steel-300 mt-1">
           TACTICAL DATA ENTRY & MODULE SEEDING ENGINE • SUPABASE ACTIVE
         </p>
       </div>
 
       <div className="mt-2 sm:mt-0 flex items-center gap-3">
-        <div className="px-3 py-1.5 rounded bg-navy-900 border border-steel-700 text-xs text-slate-300">
+        <div className="px-3 py-1.5 rounded bg-navy-900 border border-steel-700 text-xs text-steel-100">
           Total Module Questions:{' '}
           <span className="font-mono font-bold text-gold-400">
             {moduleCount === null ? '...' : moduleCount}

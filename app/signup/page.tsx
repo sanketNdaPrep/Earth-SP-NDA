@@ -31,41 +31,41 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6 font-sans">
-      <div className="max-w-md w-full bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-xl">
+    <div className="min-h-screen bg-navy-950 text-steel-100 flex items-center justify-center p-6 font-sans">
+      <div className="max-w-md w-full bg-navy-900 border border-steel-700 p-8 rounded-2xl shadow-xl">
         <h2 className="text-2xl font-bold text-white text-center">Cadet Registration</h2>
-        <p className="text-slate-400 text-xs text-center mt-1">Create your aspirant account for EARTH SP NDA</p>
+        <p className="text-steel-300 text-xs text-center mt-1">Create your aspirant account for EARTH SP NDA</p>
 
-        {message && <p className="mt-4 p-3 rounded bg-slate-800 text-xs text-center font-medium text-emerald-400">{message}</p>}
+        {message && <p className="mt-4 p-3 rounded bg-navy-800 text-xs text-center font-medium text-emerald-400">{message}</p>}
 
         <form onSubmit={handleSignup} className="mt-6 space-y-4 text-sm">
           <div>
-            <label className="block text-slate-400 mb-1">Full Name</label>
-            <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:border-emerald-500 focus:outline-none" placeholder="Cadet Name" />
+            <label className="block text-steel-300 mb-1">Full Name</label>
+            <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full bg-navy-950 border border-steel-700 rounded-xl p-3 text-white focus:border-gold-400 focus:outline-none" placeholder="Cadet Name" />
           </div>
           <div>
-            <label className="block text-slate-400 mb-1">Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:border-emerald-500 focus:outline-none" placeholder="cadet@defence.in" />
+            <label className="block text-steel-300 mb-1">Email</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-navy-950 border border-steel-700 rounded-xl p-3 text-white focus:border-gold-400 focus:outline-none" placeholder="cadet@defence.in" />
           </div>
           <div>
-            <label className="block text-slate-400 mb-1">Password</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:border-emerald-500 focus:outline-none" placeholder="••••••••" />
+            <label className="block text-steel-300 mb-1">Password</label>
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-navy-950 border border-steel-700 rounded-xl p-3 text-white focus:border-gold-400 focus:outline-none" placeholder="••••••••" />
           </div>
           <div>
-            <label className="block text-slate-400 mb-1">Target Entry</label>
-            <select value={targetExam} onChange={(e) => setTargetExam(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-white focus:border-emerald-500 focus:outline-none">
+            <label className="block text-steel-300 mb-1">Target Entry</label>
+            <select value={targetExam} onChange={(e) => setTargetExam(e.target.value)} className="w-full bg-navy-950 border border-steel-700 rounded-xl p-3 text-white focus:border-gold-400 focus:outline-none">
               <option value="NDA">NDA (National Defence Academy)</option>
               <option value="CDS">CDS (Combined Defence Services)</option>
               <option value="AFCAT">AFCAT (Air Force Common Admission Test)</option>
               <option value="ACC">ACC (Army Candidate Corps)</option>
             </select>
           </div>
-          <button type="submit" className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold p-3 rounded-xl transition-all">
+          <button type="submit" className="w-full bg-btn hover:bg-btn-hover text-btn-ink font-bold p-3 rounded-xl transition-all">
             Create Account
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-500 mt-6">
+        <p className="text-center text-xs text-steel-500 mt-6">
           Already registered? <Link href="/login" className="text-emerald-400 hover:underline">Log in here</Link>
         </p>
       </div>

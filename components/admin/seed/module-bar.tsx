@@ -44,10 +44,10 @@ export function ModuleBar({
     <div className="p-4 rounded-lg bg-navy-900 border border-steel-700/60 mb-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-steel-700/40 pb-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <span className="text-xs font-bold uppercase tracking-wider text-steel-100">
             Active Test Module Target
           </span>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-steel-300">
             Select an existing module or create a new test set
           </p>
         </div>
@@ -63,7 +63,7 @@ export function ModuleBar({
           <select
             value={quizId}
             onChange={(e) => setQuizId(e.target.value)}
-            className="flex-1 px-3 py-2 text-xs rounded bg-navy-950 border border-steel-700 text-white focus:outline-none focus:border-emerald-400 font-mono"
+            className="flex-1 px-3 py-2 text-xs rounded bg-navy-950 border border-steel-700 text-white focus:outline-none focus:border-gold-400 font-mono"
           >
             {quizzes.length === 0 ? (
               <option value="">No modules found — create one first</option>
@@ -87,7 +87,7 @@ export function ModuleBar({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-slate-300 mb-1">
+              <label className="block text-[11px] text-steel-100 mb-1">
                 Module Title
               </label>
               <input
@@ -95,12 +95,12 @@ export function ModuleBar({
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="e.g. Vector Algebra Practice Drill #1"
-                className="w-full px-3 py-1.5 text-xs rounded bg-navy-900 border border-steel-700 text-white placeholder-slate-500 focus:outline-none focus:border-gold-400 font-mono"
+                className="w-full px-3 py-1.5 text-xs rounded bg-navy-900 border border-steel-700 text-white placeholder-steel-500 focus:outline-none focus:border-gold-400 font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-300 mb-1">
+              <label className="block text-[11px] text-steel-100 mb-1">
                 Category / Exam
               </label>
               <select
@@ -117,7 +117,7 @@ export function ModuleBar({
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-300 mb-1">
+              <label className="block text-[11px] text-steel-100 mb-1">
                 Time Limit (Minutes)
               </label>
               <input
@@ -131,7 +131,7 @@ export function ModuleBar({
             </div>
 
             <div>
-              <label className="block text-[11px] text-slate-300 mb-1">
+              <label className="block text-[11px] text-steel-100 mb-1">
                 Description
               </label>
               <input
@@ -139,7 +139,7 @@ export function ModuleBar({
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 placeholder="Brief summary..."
-                className="w-full px-3 py-1.5 text-xs rounded bg-navy-900 border border-steel-700 text-white placeholder-slate-500 focus:outline-none focus:border-gold-400 font-mono"
+                className="w-full px-3 py-1.5 text-xs rounded bg-navy-900 border border-steel-700 text-white placeholder-steel-500 focus:outline-none focus:border-gold-400 font-mono"
               />
             </div>
           </div>

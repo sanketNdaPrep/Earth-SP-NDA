@@ -17,7 +17,7 @@ export function StatusBanner({ banner, onClose }: StatusBannerProps) {
     <div
       className={`p-4 rounded-lg border text-sm flex items-start justify-between mb-6 shadow-lg transition-all ${
         isSuccess
-          ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300'
+          ? 'bg-emerald-400/10 border-emerald-400/50 text-emerald-300'
           : 'bg-red-950/40 border-red-500/50 text-red-300'
       }`}
     >
@@ -36,7 +36,7 @@ export function StatusBanner({ banner, onClose }: StatusBannerProps) {
         <button
           type="button"
           onClick={onClose}
-          className="text-slate-400 hover:text-white text-xs font-mono px-1 py-0.5 rounded"
+          className="text-steel-300 hover:text-white text-xs font-mono px-1 py-0.5 rounded"
         >
           [x]
         </button>

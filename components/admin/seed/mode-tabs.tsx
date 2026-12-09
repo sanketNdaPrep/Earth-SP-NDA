@@ -41,8 +41,8 @@ export function ModeTabs({ mode, setMode, bankCount }: ModeTabsProps) {
             onClick={() => setMode(tab.id)}
             className={`flex-1 py-2 px-3 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-2 ${
               isActive
-                ? 'bg-emerald-500 text-navy-950 shadow-md shadow-emerald-950/40'
-                : 'text-slate-400 hover:text-white hover:bg-navy-950/60'
+                ? 'bg-emerald-400 text-navy-950 shadow-md shadow-emerald-400/20'
+                : 'text-steel-300 hover:text-white hover:bg-navy-950/60'
             }`}
           >
             <span>{tab.icon}</span>
@@ -52,7 +52,7 @@ export function ModeTabs({ mode, setMode, bankCount }: ModeTabsProps) {
                 className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
                   isActive
                     ? 'bg-navy-950 text-emerald-400'
-                    : 'bg-navy-950 text-slate-400 border border-steel-700'
+                    : 'bg-navy-950 text-steel-300 border border-steel-700'
                 }`}
               >
                 {tab.count}
