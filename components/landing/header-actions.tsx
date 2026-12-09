@@ -64,7 +64,7 @@ function AccountMenu({ email, isAdmin }: { email: string; isAdmin: boolean }) {
           aria-label="Open account menu"
           className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
         >
-          <Avatar size="sm" avatarId={profile?.avatarId} name={name} email={profile?.email || email} />
+          <Avatar size="sm" avatarId={profile?.avatarId} imageUrl={profile?.avatarUrl} name={name} email={profile?.email || email} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
