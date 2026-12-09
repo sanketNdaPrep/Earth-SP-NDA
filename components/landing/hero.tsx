@@ -61,14 +61,14 @@ export function Hero() {
   return (
     <MotionConfig reducedMotion="user">
       <section className="relative overflow-hidden bg-navy-950">
-        {/* Academy building watermark: one picture per theme, fading into the page. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-30 light:hidden">
-          <Image src="/images/hero/academy-bg-dark.png" alt="" fill sizes="100vw" quality={70} className="object-cover object-bottom" />
+        {/* Academy building: one picture per theme. On phones it sits at the top at its own shape, whole; from sm up it fills the section. */}
+        <div aria-hidden="true" className="hero-art pointer-events-none absolute inset-x-0 top-0 opacity-40 light:hidden">
+          <Image src="/images/hero/academy-bg-dark.png" alt="" fill sizes="100vw" quality={75} className="hero-art-img object-cover" />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 hidden h-80 opacity-25 mix-blend-multiply light:block">
-          <Image src="/images/hero/academy-bg-light.png" alt="" fill sizes="100vw" quality={70} className="object-cover object-bottom" />
+        <div aria-hidden="true" className="hero-art pointer-events-none absolute inset-x-0 top-0 hidden opacity-25 light:block">
+          <Image src="/images/hero/academy-bg-light.png" alt="" fill sizes="100vw" quality={75} className="hero-art-img object-cover" />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-linear-to-b from-transparent from-15% to-navy-950 to-95%" />
+        <div aria-hidden="true" className="hero-art pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b from-transparent from-60% to-navy-950 to-100%" />
 
         <div className="relative mx-auto max-w-4xl px-4 pb-12 pt-6 text-center sm:pt-12">
           <div className="relative mx-auto size-16 overflow-hidden rounded-full border-2 border-gold-400 bg-navy-950 shadow-glow">
@@ -84,15 +84,15 @@ export function Hero() {
               {/* All three words share one grid cell, so the cell is always as wide as the longest (AFCAT) and the line never changes. */}
               <span className="inline-grid align-baseline">
                 <span aria-hidden="true" className="invisible col-start-1 row-start-1">AFCAT</span>
-                <span className="col-start-1 row-start-1 text-center">
-                  <AnimatePresence mode="wait">
+                <span className="col-start-1 row-start-1 inline-grid text-center">
+                  <AnimatePresence initial={false} mode="sync">
                     <motion.span
                       key={EXAM_WORDS[wordIdx]}
                       initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
                       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                       exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-                      transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
-                      className="inline-block text-gold-400"
+                      transition={{ duration: 0.15, ease: [0.2, 0, 0, 1] }}
+                      className="col-start-1 row-start-1 inline-block text-gold-400"
                     >
                       {EXAM_WORDS[wordIdx]}
                     </motion.span>

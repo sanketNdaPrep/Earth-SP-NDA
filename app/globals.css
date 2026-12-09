@@ -644,3 +644,10 @@ button:hover .account-icon-draw {
   .notice-in { animation: none; }
   .notice-bar { animation: none; display: none; }
 }
+
+/* Hero picture. Phones: full width at the picture's own shape so the whole building shows. From sm up: fills the whole hero, dome kept in view. */
+.hero-art { aspect-ratio: 1344 / 620; }
+.hero-art-img { object-position: center 28%; }
+@media (min-width: 40rem) {
+  .hero-art { inset-block: 0; aspect-ratio: auto; }
+}
