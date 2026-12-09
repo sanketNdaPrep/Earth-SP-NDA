@@ -1,14 +1,34 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
-import { HERO_CONTENT } from "@/lib/landing-content";
 
-// Plain facts about the portal. No user counts or accuracy figures: those are only shown once they are real.
-const BRIEF: { icon: keyof typeof Icons; title: string; value: string; text: string }[] = [
-  { icon: "shield", title: "Entry schemes", value: "3", text: "NDA, CDS and AFCAT" },
-  { icon: "checkCircle", title: "Cost to start", value: "Free", text: "Practice, study material and tracking" },
-  { icon: "target", title: "Answer review", value: "After every test", text: "Marks, explanations and weak topics" },
-];
+const EXAM_WORDS = ["NDA", "CDS", "AFCAT"] as const;
+
+const BRIEF_TABS = [
+  {
+    id: "schemes",
+    label: "SCHEMES",
+    title: "3 entry schemes",
+    description: "NDA · CDS · AFCAT. Open any scheme for syllabus details and mock test series.",
+  },
+  {
+    id: "mocks",
+    label: "MOCKS",
+    title: "UPSC-pattern timed mocks",
+    description: "Chapter-wise PYQ vaults, sectional drills, and real negative-marking simulation.",
+  },
+  {
+    id: "review",
+    label: "REVIEW",
+    title: "Every answer reviewed",
+    description: "Go through each answer after a test with stepwise solutions and see where you stand.",
+  },
+] as const;
 
 const ENTRIES = [
   { letter: "N", name: "NDA", full: "National Defence Academy", href: "/exams/nda" },
@@ -16,80 +36,147 @@ const ENTRIES = [
   { letter: "A", name: "AFCAT", full: "Air Force Common Admission Test", href: "/exams/afcat" },
 ];
 
-const pill = "w-full rounded-full";
+/** How long the headline word and the brief tab stay before changing, in milliseconds. */
+const WORD_MS = 2400;
+const TAB_MS = 3600;
 
-/** Home hero: pill, headline, three equal buttons, the Platform Brief box, and the N, C, A entry circles on a grid. */
+/** Home hero: crest, headline that cycles NDA / CDS / AFCAT, the three buttons, a brief card that cycles its tabs, and the N, C, A entry circles. */
 export function Hero() {
+  const [wordIdx, setWordIdx] = React.useState(0);
+  const [tabIdx, setTabIdx] = React.useState(0);
+
+  React.useEffect(() => {
+    const id = window.setInterval(() => setWordIdx((prev) => (prev + 1) % EXAM_WORDS.length), WORD_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Restarts whenever a tab is picked by hand, so the card never jumps right after a click.
+  React.useEffect(() => {
+    const id = window.setInterval(() => setTabIdx((prev) => (prev + 1) % BRIEF_TABS.length), TAB_MS);
+    return () => window.clearInterval(id);
+  }, [tabIdx]);
+
+  const activeTab = BRIEF_TABS[tabIdx];
+
   return (
-    <section className="relative overflow-hidden px-4 pb-16 pt-16 md:px-8 md:pb-24 md:pt-24">
-      <div aria-hidden="true" className="graticule pointer-events-none absolute inset-0 opacity-70" />
+    <MotionConfig reducedMotion="user">
+      <section className="relative overflow-hidden bg-navy-950">
+        {/* Academy building watermark: one picture per theme, fading into the page. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-30 light:hidden">
+          <Image src="/images/hero/academy-bg-dark.png" alt="" fill sizes="100vw" quality={70} className="object-cover object-bottom" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 hidden h-80 opacity-25 mix-blend-multiply light:block">
+          <Image src="/images/hero/academy-bg-light.png" alt="" fill sizes="100vw" quality={70} className="object-cover object-bottom" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-linear-to-b from-transparent from-15% to-navy-950 to-95%" />
 
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
-        <div className="space-y-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-gold-400/60 bg-gold-400/10 px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-gold-400" />
-            {HERO_CONTENT.badgeText}
-          </p>
+        <div className="relative mx-auto max-w-4xl px-4 pb-12 pt-6 text-center sm:pt-12">
+          <div className="relative mx-auto size-16 overflow-hidden rounded-full border-2 border-gold-400 bg-navy-950 shadow-glow">
+            <Image src="/images/hero/crest-dark.png" alt="Tri-Service Crest" fill sizes="64px" priority className="rounded-full object-cover light:hidden" />
+            <Image src="/images/hero/crest-light.png" alt="Tri-Service Crest" fill sizes="64px" className="hidden rounded-full object-cover light:block" />
+          </div>
 
-          <h1 className="text-balance font-display text-5xl font-bold uppercase leading-none tracking-tight text-white sm:text-6xl md:text-7xl">
-            {HERO_CONTENT.title}
+          <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-gold-400">Targeting NDA I &amp; II 2027</p>
+
+          <h1 className="mt-2 font-display text-4xl font-extrabold leading-none text-white sm:text-6xl">
+            Crack the{" "}
+            <span className="inline-flex justify-center align-baseline" style={{ minWidth: "3.1ch" }}>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={EXAM_WORDS[wordIdx]}
+                  initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+                  transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+                  className="inline-block text-gold-400"
+                >
+                  {EXAM_WORDS[wordIdx]}
+                </motion.span>
+              </AnimatePresence>
+            </span>{" "}
+            written.
           </h1>
 
-          <p className="max-w-xl text-pretty text-base leading-relaxed text-steel-300 sm:text-lg">{HERO_CONTENT.subtitle}</p>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-steel-300 sm:text-base">
+            One platform for every defence entry. Practice, timed mocks, and instant answer review.
+          </p>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Button asChild variant="action" size="lg" className={pill}>
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-center">
+            <Button asChild size="lg">
               <Link href="/register">
                 Start Free Practice
                 <Icons.arrowRight className="size-4" />
               </Link>
             </Button>
-            <Button asChild variant="secondary" size="lg" className={pill}>
+            <Button asChild variant="outline" size="lg">
               <Link href="#roadmap">Exam Roadmap</Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className={pill}>
+            <Button asChild variant="outline" size="lg">
               <Link href="/study-material">Free Study Material</Link>
             </Button>
           </div>
+
+          {/* Platform brief: three tabs that change by themselves, or when picked. */}
+          <div className="mt-7 rounded-2xl border border-steel-700 bg-navy-900/95 p-4 text-left shadow-panel backdrop-blur-sm">
+            <div role="tablist" aria-label="Platform brief" className="grid grid-cols-3 gap-1 rounded-xl bg-navy-800 p-1 font-mono text-xs font-bold tracking-wider">
+              {BRIEF_TABS.map((tab, idx) => {
+                const isActive = idx === tabIdx;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    aria-selected={isActive}
+                    type="button"
+                    onClick={() => setTabIdx(idx)}
+                    className={
+                      isActive
+                        ? "rounded-lg bg-btn py-1.5 text-center text-btn-ink shadow-sm transition-all"
+                        : "rounded-lg py-1.5 text-center text-steel-300 transition-all hover:text-white"
+                    }
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div role="tabpanel" aria-live="off" className="mt-3.5 min-h-16">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                >
+                  <div className="font-display text-lg font-bold text-white">{activeTab.title}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-steel-300 sm:text-sm">{activeTab.description}</p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-navy-800">
+              <motion.div key={activeTab.id} initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: TAB_MS / 1000, ease: "linear" }} className="h-full bg-gold-400" />
+            </div>
+          </div>
+
+          <nav aria-label="Entry schemes" className="mx-auto mt-12 max-w-3xl">
+            <ul className="grid grid-cols-3 gap-4">
+              {ENTRIES.map((e) => (
+                <li key={e.letter}>
+                  <Link href={e.href} className="group flex flex-col items-center gap-3 text-center focus-visible:outline-none">
+                    <span className="flex size-20 items-center justify-center rounded-full border-2 border-gold-400/70 bg-navy-900 font-display text-3xl font-bold text-gold-300 shadow-panel transition-colors group-hover:bg-gold-400 group-hover:text-navy-950 group-focus-visible:ring-2 group-focus-visible:ring-gold-300 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-navy-950 sm:size-24 sm:text-4xl">
+                      {e.letter}
+                    </span>
+                    <span className="font-mono text-xs font-semibold uppercase tracking-widest text-white">{e.name}</span>
+                    <span className="hidden text-xs text-steel-300 sm:block">{e.full}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-
-        <aside aria-label="Platform brief" className="brackets rounded-panel border border-steel-700 bg-navy-900/80 p-6 shadow-panel backdrop-blur-sm">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-gold-300">Platform brief</p>
-          <dl className="mt-5 divide-y divide-steel-700">
-            {BRIEF.map((b) => {
-              const Icon = Icons[b.icon];
-              return (
-                <div key={b.title} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-tile bg-gold-400/15 text-gold-300">
-                    <Icon className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <dt className="font-mono text-xs font-semibold uppercase tracking-widest text-steel-500">{b.title}</dt>
-                    <dd className="font-display text-2xl font-bold uppercase tracking-tight text-white">{b.value}</dd>
-                    <dd className="text-sm text-steel-300">{b.text}</dd>
-                  </div>
-                </div>
-              );
-            })}
-          </dl>
-        </aside>
-      </div>
-
-      <nav aria-label="Entry schemes" className="relative z-10 mx-auto mt-16 max-w-3xl">
-        <ul className="grid grid-cols-3 gap-4">
-          {ENTRIES.map((e) => (
-            <li key={e.letter}>
-              <Link href={e.href} className="group flex flex-col items-center gap-3 text-center focus-visible:outline-none">
-                <span className="flex size-20 items-center justify-center rounded-full border-2 border-gold-400/70 bg-navy-900 font-display text-3xl font-bold text-gold-300 shadow-panel transition-colors group-hover:bg-gold-400 group-hover:text-navy-950 group-focus-visible:ring-2 group-focus-visible:ring-gold-300 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-navy-950 sm:size-24 sm:text-4xl">
-                  {e.letter}
-                </span>
-                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-white">{e.name}</span>
-                <span className="hidden text-xs text-steel-500 sm:block">{e.full}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

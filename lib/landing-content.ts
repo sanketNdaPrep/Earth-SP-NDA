@@ -1,13 +1,3 @@
-export interface HeroContent {
-  title: string;
-  subtitle: string;
-  primaryCtaText: string;
-  primaryCtaHref: string;
-  secondaryCtaText: string;
-  secondaryCtaHref: string;
-  badgeText: string;
-}
-
 export interface FeatureItem {
   id: string;
   title: string;
@@ -25,16 +15,6 @@ export interface ExamCategory {
 }
 
 export type JourneyOutcome = "cleared" | "ssb" | "failed" | "start";
-
-export const HERO_CONTENT: HeroContent = {
-  badgeText: "Targeting NDA I & II 2027",
-  title: "Master the Written Exam with Tactical Precision",
-  subtitle: "Study tracking, timed mock papers and performance analytics built for NDA, CDS, and AFCAT defence aspirants.",
-  primaryCtaText: "Start Free Practice",
-  primaryCtaHref: "/quizzes",
-  secondaryCtaText: "Explore Exam Roadmap",
-  secondaryCtaHref: "#roadmap",
-};
 
 export const FEATURE_ITEMS: FeatureItem[] = [
   {

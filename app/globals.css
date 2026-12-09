@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* light: variant, for styles that apply only in the light theme (the theme is set with data-theme on <html>). */
+@custom-variant light (:root[data-theme="light"] &);
+
 @theme {
   /* Charcoal surfaces, warm light text and one accent: Desert Tan. (Token names keep "navy" and "gold" so every component follows.) */
   --color-navy-800: #282b32;
