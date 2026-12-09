@@ -78,23 +78,29 @@ export function Hero() {
 
           <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-gold-400">Targeting NDA I &amp; II 2027</p>
 
-          <h1 className="mt-2 font-display text-4xl font-extrabold leading-none text-white sm:text-6xl">
-            Crack the{" "}
-            <span className="inline-flex justify-center align-baseline" style={{ minWidth: "3.1ch" }}>
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={EXAM_WORDS[wordIdx]}
-                  initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-                  transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
-                  className="inline-block text-gold-400"
-                >
-                  {EXAM_WORDS[wordIdx]}
-                </motion.span>
-              </AnimatePresence>
-            </span>{" "}
-            written.
+          <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight text-white min-[340px]:text-3xl min-[400px]:text-4xl sm:text-6xl">
+            <span className="whitespace-nowrap">
+              Crack the{" "}
+              {/* All three words share one grid cell, so the cell is always as wide as the longest (AFCAT) and the line never changes. */}
+              <span className="inline-grid align-baseline">
+                <span aria-hidden="true" className="invisible col-start-1 row-start-1">AFCAT</span>
+                <span className="col-start-1 row-start-1 text-center">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={EXAM_WORDS[wordIdx]}
+                      initial={{ opacity: 0, y: 8, filter: "blur(2px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+                      transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+                      className="inline-block text-gold-400"
+                    >
+                      {EXAM_WORDS[wordIdx]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </span>{" "}
+              written.
+            </span>
           </h1>
 
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-steel-300 sm:text-base">
