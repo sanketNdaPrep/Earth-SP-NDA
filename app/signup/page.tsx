@@ -36,7 +36,7 @@ export default function SignupPage() {
         <h2 className="text-2xl font-bold text-white text-center">Cadet Registration</h2>
         <p className="text-steel-300 text-xs text-center mt-1">Create your aspirant account for EARTH SP NDA</p>
 
-        {message && <p className="mt-4 p-3 rounded bg-navy-800 text-xs text-center font-medium text-emerald-400">{message}</p>}
+        {message && <p className="mt-4 p-3 rounded bg-navy-800 text-xs text-center font-medium text-gold-400">{message}</p>}
 
         <form onSubmit={handleSignup} className="mt-6 space-y-4 text-sm">
           <div>
@@ -66,7 +66,7 @@ export default function SignupPage() {
         </form>
 
         <p className="text-center text-xs text-steel-500 mt-6">
-          Already registered? <Link href="/login" className="text-emerald-400 hover:underline">Log in here</Link>
+          Already registered? <Link href="/login" className="text-gold-400 hover:underline">Log in here</Link>
         </p>
       </div>
     </div>
