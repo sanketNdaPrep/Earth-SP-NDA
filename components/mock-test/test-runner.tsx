@@ -67,6 +67,12 @@ function Notice({ title, children, action }: { title: string; children: React.Re
   );
 }
 
+/** Asks the browser for full screen. Must run inside a click. Phones that cannot do it simply skip. */
+function requestFull() {
+  if (typeof document === "undefined" || !document.fullscreenEnabled || document.fullscreenElement) return;
+  void document.documentElement.requestFullscreen().catch(() => undefined);
+}
+
 /** The test-taking screen for one mock test: briefing, timed questions, then server-side scoring. */
 export function TestRunner({ testId }: { testId: string }) {
   const router = useRouter();
@@ -92,6 +98,9 @@ export function TestRunner({ testId }: { testId: string }) {
   const [dialog, setDialog] = React.useState<"none" | "confirm" | "palette">("none");
   const [submitFailure, setSubmitFailure] = React.useState<{ message: string; retry: boolean } | null>(null);
   const submitting = React.useRef(false);
+  const shellRef = React.useRef<HTMLDivElement>(null);
+  const [fsLost, setFsLost] = React.useState(false);
+  const [leaveNotice, setLeaveNotice] = React.useState(false);
 
   // The briefing: the public details of the test, and whether the cadet is signed in.
   React.useEffect(() => {
@@ -122,6 +131,8 @@ export function TestRunner({ testId }: { testId: string }) {
   const last = total - 1;
   const question = questions[current];
   const running = phase === "running";
+  // True from the first question until the test is paused or submitted: the cadet stays inside the test.
+  const inTest = phase === "running" || phase === "pausing" || phase === "submitting";
 
   // Save progress in this browser, so an accidental reload brings the cadet back to the same place.
   React.useEffect(() => {
@@ -177,6 +188,7 @@ export function TestRunner({ testId }: { testId: string }) {
   };
 
   const begin = async () => {
+    requestFull();
     setPhase("starting");
     setStartError(null);
     const result = await startMockTest(testId);
@@ -220,6 +232,7 @@ export function TestRunner({ testId }: { testId: string }) {
       setCurrent(index);
       setVisited((v) => ({ ...v, [target.id]: true }));
       window.scrollTo({ top: 0 });
+      shellRef.current?.scrollTo({ top: 0 });
     },
     [questions],
   );
@@ -252,6 +265,33 @@ export function TestRunner({ testId }: { testId: string }) {
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [running]);
+
+  // Lock-down: the test covers the whole screen, the Back button cannot leave it, and full screen is restored if it is dropped.
+  React.useEffect(() => {
+    if (!inTest) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    window.history.pushState({ test: true }, "", window.location.href);
+    const onPop = () => {
+      window.history.pushState({ test: true }, "", window.location.href);
+      setLeaveNotice(true);
+    };
+    const onFull = () => setFsLost(document.fullscreenEnabled && !document.fullscreenElement);
+    window.addEventListener("popstate", onPop);
+    document.addEventListener("fullscreenchange", onFull);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      document.removeEventListener("fullscreenchange", onFull);
+      setFsLost(false);
+    };
+  }, [inTest]);
+
+  React.useEffect(() => {
+    if (!leaveNotice) return;
+    const timer = window.setTimeout(() => setLeaveNotice(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [leaveNotice]);
 
   // Keyboard: A to D or 1 to 4 choose, N next, P previous, M mark for review.
   React.useEffect(() => {
@@ -391,7 +431,7 @@ export function TestRunner({ testId }: { testId: string }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col bg-navy-950 text-steel-100">
+      <div ref={shellRef} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-navy-950 text-steel-100">
         <header className="sticky top-0 z-20 border-b border-steel-700/60 bg-navy-950/95 backdrop-blur">
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 lg:px-6">
             <div className="min-w-0">
@@ -561,6 +601,29 @@ export function TestRunner({ testId }: { testId: string }) {
               </div>
             </div>
           </Dialog>
+        ) : null}
+
+        {leaveNotice ? (
+          <div role="alert" className="fixed inset-x-0 top-3 z-50 mx-auto w-fit max-w-[90%] rounded-lg border border-gold-400/50 bg-navy-900 px-4 py-2 text-sm font-semibold text-gold-300 shadow-panel">
+            You cannot leave during the test. Use Pause to leave and come back later, or Submit to finish.
+          </div>
+        ) : null}
+
+        {fsLost && phase === "running" ? (
+          <div role="alertdialog" aria-labelledby="fs-title" className="fixed inset-0 z-50 grid place-items-center bg-navy-950/95 p-6 text-center">
+            <div className="max-w-sm">
+              <h2 id="fs-title" className="text-lg font-semibold text-white">Return to full screen</h2>
+              <p className="mt-2 text-sm text-steel-300">The test runs in full screen. Your timer is still running.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <button type="button" onClick={requestFull} className={primaryButton}>
+                  Return to full screen
+                </button>
+                <button type="button" onClick={() => void pause()} className={ghostButton}>
+                  Pause test
+                </button>
+              </div>
+            </div>
+          </div>
         ) : null}
 
         {phase === "pausing" ? (

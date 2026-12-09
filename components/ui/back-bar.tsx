@@ -6,7 +6,7 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 
 /** Pages where a back button would be pointless or risky (home, and a quiz being taken). */
 function hidden(path: string): boolean {
-  return path === "/" || path.startsWith("/quiz/");
+  return path === "/" || path.startsWith("/quiz/") || /^\/quizzes\/[^/]+$/.test(path);
 }
 
 /** One slim Back bar above every page except home, so students and admins can always step back. */
