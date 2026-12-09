@@ -85,7 +85,7 @@ export function ReplyDialog({ query, onClose, onSend }: ReplyDialogProps) {
             type="button"
             onClick={close}
             aria-label="Close dialog"
-            className="-mr-2 -mt-1 grid size-10 shrink-0 touch-manipulation place-items-center rounded-md text-steel-300 transition-colors hover:bg-white/5 hover:text-white"
+            className="-mr-2 -mt-1 grid size-10 shrink-0 touch-manipulation place-items-center rounded-md text-steel-300 transition-colors hover:bg-navy-800 hover:text-white"
           >
             <CloseIcon className="size-5" />
           </button>

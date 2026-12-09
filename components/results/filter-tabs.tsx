@@ -65,7 +65,7 @@ export function FilterTabs({ tabs, active, onChange, panelId }: FilterTabsProps)
             className={`inline-flex min-h-11 shrink-0 touch-manipulation items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${focusRing} ${
               selected
                 ? 'border-gold-400 bg-gold-400 text-navy-950'
-                : 'border-steel-700 text-steel-100 hover:border-steel-500 hover:bg-white/5'
+                : 'border-steel-700 text-steel-100 hover:border-steel-500 hover:bg-navy-800'
             }`}
           >
             {tab.label}

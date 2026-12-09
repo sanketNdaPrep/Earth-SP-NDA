@@ -18,7 +18,7 @@ export function ShieldMark(props: IconProps) {
       <path d="M32 4 56 13v18c0 15-10 25-24 29C18 56 8 46 8 31V13z" fill="currentColor" />
       <path
         d="M32 17l4 9 10 1-7.5 6.5 2.3 9.8L32 38l-8.8 5.3 2.3-9.8L18 27l10-1z"
-        fill="#f59e0b"
+        className="fill-gold-400"
       />
     </svg>
   );

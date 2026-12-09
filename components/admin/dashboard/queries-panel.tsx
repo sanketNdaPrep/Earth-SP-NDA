@@ -64,7 +64,7 @@ export function QueriesPanel({
             className={`min-h-9 touch-manipulation rounded-md border px-3 text-sm font-medium transition-colors ${
               active
                 ? 'border-gold-400 bg-gold-400 text-navy-950'
-                : 'border-steel-700 text-steel-100 hover:border-steel-500 hover:bg-white/5'
+                : 'border-steel-700 text-steel-100 hover:border-steel-500 hover:bg-navy-800'
             }`}
           >
             {item.label} <span className="tabular-nums opacity-80">{counts[item.id]}</span>

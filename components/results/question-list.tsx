@@ -40,7 +40,7 @@ export function QuestionList({ items, onOpen }: QuestionListProps) {
               id={rowId(item.question.id)}
               onClick={() => onOpen(listIndex)}
               aria-label={`Question ${item.index + 1}, ${meta.label}${item.flagged ? ', flagged' : ''}. Open solution`}
-              className={`flex w-full touch-manipulation items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-white/5 ${focusRing}`}
+              className={`flex w-full touch-manipulation items-start gap-4 px-4 py-4 text-left transition-colors hover:bg-navy-800 ${focusRing}`}
             >
               <span
                 aria-hidden="true"

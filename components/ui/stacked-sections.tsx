@@ -7,7 +7,7 @@ export type StackedSectionHeadingLevel = "h2" | "h3" | "h4";
 const toneClasses: Record<StackedSectionTone, string> = {
   dark: "bg-navy-950 text-steel-100",
   raised: "bg-navy-900 text-steel-100",
-  light: "bg-steel-100 text-navy-950",
+  light: "bg-navy-800 text-steel-100",
 };
 
 export interface StackedSectionsProps extends React.HTMLAttributes<HTMLDivElement> {

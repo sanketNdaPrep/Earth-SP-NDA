@@ -19,9 +19,9 @@ export function generateShareImage(title?: string, description?: string) {
           flexDirection: "column",
           alignItems: "flex-start",
           justifyContent: "center",
-          backgroundColor: "#101113",
+          backgroundColor: "#191a1e",
           padding: "80px",
-          color: "#f1f5f9",
+          color: "#f8fafc",
           fontFamily: "sans-serif",
         }}
       >
@@ -38,7 +38,7 @@ export function generateShareImage(title?: string, description?: string) {
               width: "16px",
               height: "16px",
               borderRadius: "50%",
-              backgroundColor: "#d2b48c",
+              backgroundColor: "#ea7c26",
             }}
           />
           <span
@@ -46,7 +46,7 @@ export function generateShareImage(title?: string, description?: string) {
               fontSize: "20px",
               fontWeight: 600,
               letterSpacing: "0.1em",
-              color: "#e3cfae",
+              color: "#ea7c26",
               textTransform: "uppercase",
             }}
           >
@@ -68,7 +68,7 @@ export function generateShareImage(title?: string, description?: string) {
         <p
           style={{
             fontSize: "24px",
-            color: "#94a3b8",
+            color: "#8b94a3",
             lineHeight: 1.4,
             maxWidth: "800px",
           }}
