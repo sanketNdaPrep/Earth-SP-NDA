@@ -83,6 +83,7 @@
  *   white   headings (ink)
  */
 :root[data-theme="light"] {
+  /* Small-text colours (muted, accent, success, danger) are a touch darker than the reference so they stay readable (4.5:1 or better). */
   color-scheme: light;
 
   --color-navy-800: #eceef2;
@@ -90,24 +91,24 @@
   --color-navy-950: #f3f4f6;
 
   --color-steel-100: #334155;
-  --color-steel-300: #64748b;
-  --color-steel-500: #64748b;
+  --color-steel-300: #5b6b80;
+  --color-steel-500: #5b6b80;
   --color-steel-700: #dde1e8;
 
-  --color-gold-300: #b45309;
-  --color-gold-400: #b45309;
+  --color-gold-300: #a64b08;
+  --color-gold-400: #a64b08;
 
-  --color-emerald-200: #059669;
-  --color-emerald-300: #059669;
-  --color-emerald-400: #059669;
+  --color-emerald-200: #047857;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #047857;
 
-  --color-danger-400: #dc2626;
-  --color-danger-500: #dc2626;
+  --color-danger-400: #c81e1e;
+  --color-danger-500: #c81e1e;
 
   --color-white: #0f172a;
 
   --color-chip-bg: rgba(180, 83, 9, 0.11);
-  --color-chip-text: #b45309;
+  --color-chip-text: #a64b08;
   --color-on-danger: #ffffff;
 
   --color-action-bg: #0f294a;
