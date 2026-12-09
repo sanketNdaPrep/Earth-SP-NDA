@@ -8,6 +8,7 @@
  * Runs in tests and in the browser.
  */
 
+import { repairVectors } from "./pdf-vector-repair";
 import { joinBrokenFormulas, mathFlags, stitchFormulas } from "./pdf-math-check";
 
 export type OptionLetter = "A" | "B" | "C" | "D";
@@ -412,8 +413,8 @@ export function parseQuestionPdf(rawItems: TextItem[]): ParseResult {
   const byNumber = new Map(key.map((k) => [k.number, k]));
   let fromKey = 0;
   for (const q of questions) {
-    q.text = stitchFormulas(joinBrokenFormulas(q.text));
-    for (const letter of OPTION_LETTERS) q.options[letter] = stitchFormulas(joinBrokenFormulas(q.options[letter]));
+    q.text = repairVectors(stitchFormulas(joinBrokenFormulas(q.text)));
+    for (const letter of OPTION_LETTERS) q.options[letter] = repairVectors(stitchFormulas(joinBrokenFormulas(q.options[letter])));
     const k = byNumber.get(q.number);
     if (k) {
       fromKey += 1;
@@ -425,7 +426,7 @@ export function parseQuestionPdf(rawItems: TextItem[]): ParseResult {
       q.flags.push(`The answer is ${q.correct}, but option ${q.correct} was not found.`);
     }
     if (!q.explanation) q.flags.push("No explanation was found.");
-    q.explanation = stitchFormulas(joinBrokenFormulas(q.explanation));
+    q.explanation = repairVectors(stitchFormulas(joinBrokenFormulas(q.explanation)));
     q.flags.push(...mathFlags(q));
   }
 

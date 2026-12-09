@@ -26,5 +26,10 @@ describe("NDA Mock Test 01 Mathematics", () => {
     expect(q(41).text).toContain("\\begin{bmatrix}");
     expect(q(60).options.D).not.toContain("Part B");
     expect(q(42).explanation).not.toContain("\\left|");
+    expect(q(79).explanation).toContain("$\\vec{b}$ is $\\vec{a}\\cdot\\frac{\\vec{b}}{|\\vec{b}|}$");
+    expect(q(79).explanation).toContain("\\sqrt{4+1+4}");
+    expect(q(88).text).toContain("[\\vec{a}\\ \\vec{b}\\ \\vec{c}]");
+    expect(q(88).explanation).toContain("|[\\vec{a}\\ \\vec{b}\\ \\vec{c}]|");
+    expect(q(88).explanation + q(88).text).not.toContain("\u20D7");
   }, 120000);
 });
