@@ -2,34 +2,40 @@
 
 @theme {
   /* Charcoal surfaces, warm light text and one accent: Desert Tan. (Token names keep "navy" and "gold" so every component follows.) */
-  --color-navy-800: #26272a;
-  --color-navy-900: #1a1b1d;
-  --color-navy-950: #101113;
+  --color-navy-800: #282b32;
+  --color-navy-900: #202227;
+  --color-navy-950: #191a1e;
 
-  --color-steel-100: #f3f1ed;
-  --color-steel-300: #cbc7bf;
-  --color-steel-500: #8c8981;
-  --color-steel-700: #3b3a38;
+  --color-white: #f8fafc;
+  --color-steel-100: #cfd5df;
+  --color-steel-300: #8b94a3;
+  --color-steel-500: #8b94a3;
+  --color-steel-700: rgba(255, 255, 255, 0.09);
 
-  --color-gold-300: #e3cfae;
-  --color-gold-400: #d2b48c;
+  --color-gold-300: #ea7c26;
+  --color-gold-400: #ea7c26;
 
-  --color-emerald-200: #a7f3d0;
-  --color-emerald-300: #6ee7b7;
-  --color-emerald-400: #34d399;
+  --color-emerald-200: #10b981;
+  --color-emerald-300: #10b981;
+  --color-emerald-400: #10b981;
 
   /* Danger (new in Phase 2) */
   --color-danger-400: #f87171;
-  --color-danger-500: #ef4444;
+  --color-danger-500: #f87171;
 
   /* Chips (Badge, gold look) and text on a danger fill. Same look as before in the dark theme. */
-  --color-chip-bg: color-mix(in oklab, var(--color-gold-400) 15%, transparent);
-  --color-chip-text: var(--color-gold-300);
+  --color-chip-bg: rgba(234, 124, 38, 0.14);
+  --color-chip-text: #ea7c26;
   --color-on-danger: var(--color-steel-100);
 
   /* The main action button (Create Test, Save, Publish...): tan with charcoal text on dark. */
-  --color-action-bg: #d2b48c;
-  --color-action-text: #16130f;
+  --color-action-bg: #123364;
+  --color-action-text: #ffffff;
+
+  /* Primary button: deep navy with white text. */
+  --color-btn: #123364;
+  --color-btn-hover: #194483;
+  --color-btn-ink: #ffffff;
 
   /* Fonts: loaded in app/layout.tsx from @fontsource packages (self-hosted). */
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -47,13 +53,13 @@
 
   /* Elevation */
   --shadow-panel: 0 10px 30px -12px rgb(0 0 0 / 0.85);
-  --shadow-glow: 0 0 24px -4px rgb(210 180 140 / 0.35);
-  --shadow-action: 0 10px 24px -10px rgb(210 180 140 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  --shadow-glow: 0 0 24px -4px rgb(234 124 38 / 0.3);
+  --shadow-action: 0 10px 24px -10px rgb(18 51 100 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.12);
   --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(0 0 0 / 0.28);
   --shadow-button-hover: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 12px -4px rgb(0 0 0 / 0.45);
   /* Rich buttons: a lit top edge, a shaded bottom edge and a soft coloured glow. */
-  --shadow-rich: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -2px 0 rgb(0 0 0 / 0.14), 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-rich-hover: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 0 rgb(0 0 0 / 0.14), 0 2px 4px rgb(0 0 0 / 0.4);
+  --shadow-rich: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-rich-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 2px 4px rgb(0 0 0 / 0.4);
   --shadow-rich-quiet: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-rich-quiet-hover: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 2px 4px rgb(0 0 0 / 0.4);
   --shadow-rich-success: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -2px 0 rgb(0 0 0 / 0.14), 0 1px 2px rgb(0 0 0 / 0.4);
@@ -79,46 +85,50 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --color-navy-800: #ece5d8;
+  --color-navy-800: #eceef2;
   --color-navy-900: #ffffff;
-  --color-navy-950: #f7f3ec;
+  --color-navy-950: #f3f4f6;
 
-  --color-steel-100: #2a2621;
-  --color-steel-300: #4d483f;
-  --color-steel-500: #6b665c;
-  --color-steel-700: #ddd4c4;
+  --color-steel-100: #334155;
+  --color-steel-300: #64748b;
+  --color-steel-500: #64748b;
+  --color-steel-700: #dde1e8;
 
-  --color-gold-300: #6a4e2a;
-  --color-gold-400: #7d5f36;
+  --color-gold-300: #b45309;
+  --color-gold-400: #b45309;
 
-  --color-emerald-200: #14573a;
-  --color-emerald-300: #1f6b4a;
-  --color-emerald-400: #1f6b4a;
+  --color-emerald-200: #059669;
+  --color-emerald-300: #059669;
+  --color-emerald-400: #059669;
 
-  --color-danger-400: #b42318;
-  --color-danger-500: #b42318;
+  --color-danger-400: #dc2626;
+  --color-danger-500: #dc2626;
 
-  --color-white: #17130e;
+  --color-white: #0f172a;
 
-  --color-chip-bg: #f0e4d0;
-  --color-chip-text: #5c4222;
+  --color-chip-bg: rgba(180, 83, 9, 0.11);
+  --color-chip-text: #b45309;
   --color-on-danger: #ffffff;
 
-  --color-action-bg: #1d1a16;
-  --color-action-text: #faf6ee;
+  --color-action-bg: #0f294a;
+  --color-action-text: #ffffff;
 
-  --shadow-panel: 0 8px 24px -14px rgb(60 45 25 / 0.35);
-  --shadow-glow: 0 0 24px -4px rgb(125 95 54 / 0.25);
-  --shadow-action: 0 10px 24px -10px rgb(29 26 22 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.12);
-  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(60 45 25 / 0.3);
-  --shadow-button-hover: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 12px -4px rgb(60 45 25 / 0.45);
-  --shadow-rich: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(60 45 25 / 0.35);
-  --shadow-rich-hover: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 2px 4px rgb(60 45 25 / 0.35);
-  --shadow-rich-quiet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(60 45 25 / 0.18);
-  --shadow-rich-quiet-hover: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(60 45 25 / 0.22);
-  --shadow-rich-success: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(60 45 25 / 0.35);
-  --shadow-rich-danger: 0 1px 2px rgb(60 45 25 / 0.3);
-  --shadow-notice: 0 1px 2px rgb(60 45 25 / 0.2);
+  --color-btn: #0f294a;
+  --color-btn-hover: #173b68;
+  --color-btn-ink: #ffffff;
+
+  --shadow-panel: 0 8px 24px -14px rgb(15 23 42 / 0.35);
+  --shadow-glow: 0 0 24px -4px rgb(180 83 9 / 0.22);
+  --shadow-action: 0 10px 24px -10px rgb(15 41 74 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(15 23 42 / 0.3);
+  --shadow-button-hover: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 12px -4px rgb(15 23 42 / 0.45);
+  --shadow-rich: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(15 23 42 / 0.35);
+  --shadow-rich-hover: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 2px 4px rgb(15 23 42 / 0.35);
+  --shadow-rich-quiet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(15 23 42 / 0.18);
+  --shadow-rich-quiet-hover: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(15 23 42 / 0.22);
+  --shadow-rich-success: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(15 23 42 / 0.35);
+  --shadow-rich-danger: 0 1px 2px rgb(15 23 42 / 0.3);
+  --shadow-notice: 0 1px 2px rgb(15 23 42 / 0.2);
   --color-sky-300: #1d5f99;
 
   /* Older pages still use the default grey, amber and red palettes: map them onto the light surfaces and navy text. */
@@ -254,7 +264,7 @@ details.faq-item[open] summary ~ * {
 
 /* Soft glowing ring behind the cadet avatar */
 .profile-halo {
-  box-shadow: 0 0 0 1px var(--color-emerald-400), 0 0 22px -2px rgb(52 211 153 / 0.45);
+  box-shadow: 0 0 0 1px var(--color-emerald-400), 0 0 22px -2px rgb(16 185 129 / 0.45);
   opacity: 0.8;
 }
 

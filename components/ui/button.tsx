@@ -13,7 +13,8 @@ const base =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950 " +
   "disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
-const solid = "bg-linear-to-b from-gold-300 via-gold-400 to-gold-400 text-navy-950 shadow-rich hover:shadow-rich-hover";
+const solid = "bg-btn text-btn-ink shadow-rich hover:bg-btn-hover hover:shadow-rich-hover";
+const accentFill = "bg-gold-400 text-navy-950 shadow-rich hover:brightness-110 hover:shadow-rich-hover";
 const quiet = "border-steel-700 bg-linear-to-b from-navy-800 to-navy-900 text-steel-100 shadow-rich-quiet hover:border-gold-400 hover:text-gold-300 hover:shadow-rich-quiet-hover";
 
 const variants: Record<ButtonVariant, string> = {
@@ -23,7 +24,7 @@ const variants: Record<ButtonVariant, string> = {
   danger: "border-danger-500/40 bg-danger-500/10 text-danger-400 hover:border-danger-500 hover:bg-linear-to-b hover:from-danger-400 hover:to-danger-500 hover:text-on-danger hover:shadow-rich-danger",
   success: "bg-linear-to-b from-emerald-300 via-emerald-400 to-emerald-400 text-navy-950 shadow-rich-success hover:shadow-rich-success",
   outline: quiet,
-  gold: solid,
+  gold: accentFill,
   /* The one main action on a page: fully rounded, high contrast, soft shadow. */
   action: "rounded-full bg-action-bg text-action-text shadow-action hover:brightness-110 active:brightness-95",
 };
