@@ -31,9 +31,9 @@ const BRIEF_TABS = [
 ] as const;
 
 const ENTRIES = [
-  { letter: "N", name: "NDA", full: "National Defence Academy", href: "/exams/nda" },
-  { letter: "C", name: "CDS", full: "Combined Defence Services", href: "/exams/cds" },
-  { letter: "A", name: "AFCAT", full: "Air Force Common Admission Test", href: "/exams/afcat" },
+  { name: "NDA", full: "National Defence Academy", href: "/exams/nda", image: "/images/badges/nda-circle.png", alt: "A cadet facing the academy building as jets fly past" },
+  { name: "CDS", full: "Combined Defence Services", href: "/exams/cds", image: "/images/badges/cds-circle.png", alt: "Tri-service badge with swords, wings and an anchor" },
+  { name: "AFCAT", full: "Air Force Common Admission Test", href: "/exams/afcat", image: "/images/badges/afcat-circle.png", alt: "A fighter jet on a wet runway at sunset" },
 ];
 
 /** How long the headline word and the brief tab stay before changing, in milliseconds. */
@@ -169,10 +169,10 @@ export function Hero() {
           <nav aria-label="Entry schemes" className="mx-auto mt-12 max-w-3xl">
             <ul className="grid grid-cols-3 gap-4">
               {ENTRIES.map((e) => (
-                <li key={e.letter}>
+                <li key={e.name}>
                   <Link href={e.href} className="group flex flex-col items-center gap-3 text-center focus-visible:outline-none">
-                    <span className="flex size-20 items-center justify-center rounded-full border-2 border-gold-400/70 bg-navy-900 font-display text-3xl font-bold text-gold-300 shadow-panel transition-colors group-hover:bg-gold-400 group-hover:text-navy-950 group-focus-visible:ring-2 group-focus-visible:ring-gold-300 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-navy-950 sm:size-24 sm:text-4xl">
-                      {e.letter}
+                    <span className="relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-gold-400 shadow-glow transition-transform group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-gold-300 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-navy-950 sm:size-24">
+                      <Image src={e.image} alt={e.alt} fill sizes="96px" quality={80} className="rounded-full object-cover object-center" />
                     </span>
                     <span className="font-mono text-xs font-semibold uppercase tracking-widest text-white">{e.name}</span>
                     <span className="hidden text-xs text-steel-300 sm:block">{e.full}</span>
