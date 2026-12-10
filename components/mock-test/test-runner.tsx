@@ -101,6 +101,9 @@ export function TestRunner({ testId }: { testId: string }) {
   const shellRef = React.useRef<HTMLDivElement>(null);
   const [fsLost, setFsLost] = React.useState(false);
   const [leaveNotice, setLeaveNotice] = React.useState(false);
+  // How many times the student switched to another tab or app during this sitting.
+  const [awayCount, setAwayCount] = React.useState(0);
+  const [awayNotice, setAwayNotice] = React.useState(false);
 
   // The briefing: the public details of the test, and whether the cadet is signed in.
   React.useEffect(() => {
@@ -278,11 +281,22 @@ export function TestRunner({ testId }: { testId: string }) {
       setLeaveNotice(true);
     };
     const onFull = () => setFsLost(document.fullscreenEnabled && !document.fullscreenElement);
+    let wasAway = false;
+    const onVisible = () => {
+      if (document.hidden) wasAway = true;
+      else if (wasAway) {
+        wasAway = false;
+        setAwayCount((n) => n + 1);
+        setAwayNotice(true);
+      }
+    };
     window.addEventListener("popstate", onPop);
     document.addEventListener("fullscreenchange", onFull);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.removeEventListener("popstate", onPop);
       document.removeEventListener("fullscreenchange", onFull);
+      document.removeEventListener("visibilitychange", onVisible);
       setFsLost(false);
     };
   }, [inTest]);
@@ -292,6 +306,12 @@ export function TestRunner({ testId }: { testId: string }) {
     const timer = window.setTimeout(() => setLeaveNotice(false), 4000);
     return () => window.clearTimeout(timer);
   }, [leaveNotice]);
+
+  React.useEffect(() => {
+    if (!awayNotice) return;
+    const timer = window.setTimeout(() => setAwayNotice(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [awayNotice]);
 
   // Keyboard: A to D or 1 to 4 choose, N next, P previous, M mark for review.
   React.useEffect(() => {
@@ -606,6 +626,12 @@ export function TestRunner({ testId }: { testId: string }) {
         {leaveNotice ? (
           <div role="alert" className="fixed inset-x-0 top-3 z-50 mx-auto w-fit max-w-[90%] rounded-lg border border-gold-400/50 bg-navy-900 px-4 py-2 text-sm font-semibold text-gold-300 shadow-panel">
             You cannot leave during the test. Use Pause to leave and come back later, or Submit to finish.
+          </div>
+        ) : null}
+
+        {awayNotice && phase === "running" ? (
+          <div role="alert" className="fixed inset-x-0 top-14 z-50 mx-auto w-fit max-w-[90%] rounded-lg border border-danger-500/50 bg-navy-900 px-4 py-2 text-sm font-semibold text-danger-400 shadow-panel">
+            You left the test screen {awayCount === 1 ? "once" : `${awayCount} times`}. Stay on the test until you submit or pause.
           </div>
         ) : null}
 
