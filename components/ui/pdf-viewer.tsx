@@ -4,7 +4,8 @@ import * as React from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
-import { FullscreenButton, useFullscreen } from "@/components/ui/use-fullscreen";
+import { ReaderOverlay } from "@/components/ui/reader-overlay";
+import { useFullscreen } from "@/components/ui/use-fullscreen";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ZOOM, pageAtOffset, pageHeightFor, pdfFileName, stepZoom } from "@/lib/pdf-view";
 
@@ -44,6 +45,8 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
   const [page, setPage] = React.useState(1);
   const [saving, setSaving] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState(false);
+  const [reading, setReading] = React.useState(false);
+  const wasFull = React.useRef(false);
 
   // Open the PDF.
   React.useEffect(() => {
@@ -101,7 +104,40 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
     setPage(pageAtOffset(el.scrollTop + el.clientHeight / 3, heights, GAP));
   }, [heights]);
 
-  const toggleFull = full.toggle;
+  const total = sizes.length;
+  const fullActive = full.active;
+  const fullSupported = full.supported;
+
+  // Reading mode: one page at a time, nothing else on screen. It also asks the browser for full screen; leaving full screen leaves reading mode.
+  const startReading = React.useCallback(() => {
+    setReading(true);
+    if (fullSupported && !document.fullscreenElement) void rootRef.current?.requestFullscreen().catch(() => undefined);
+  }, [fullSupported]);
+  const stopReading = React.useCallback(() => {
+    setReading(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  }, []);
+  React.useEffect(() => {
+    if (fullActive) wasFull.current = true;
+    else if (wasFull.current) {
+      wasFull.current = false;
+      setReading(false);
+    }
+  }, [fullActive]);
+  const turn = React.useCallback((by: number) => setPage((p) => Math.min(Math.max(1, total), Math.max(1, p + by))), [total]);
+  const toggleFull = reading ? stopReading : startReading;
+
+  // Back in the normal view, scroll to the page that was being read.
+  const wasReading = React.useRef(false);
+  React.useEffect(() => {
+    if (wasReading.current && !reading) {
+      const el = scrollRef.current;
+      if (el && heights.length > 0) el.scrollTop = heights.slice(0, page - 1).reduce((sum, h) => sum + h + GAP, 0);
+    }
+    wasReading.current = reading;
+    // Only when reading mode changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reading]);
 
   // Lock the page behind, close with Esc, zoom with + and -.
   React.useEffect(() => {
@@ -110,6 +146,19 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
+      if (reading) {
+        if (e.key === "Escape") stopReading();
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          turn(1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          turn(-1);
+        } else if (e.key === "Home") setPage(1);
+        else if (e.key === "End") setPage(total);
+        else if (e.key === "f" || e.key === "F") stopReading();
+        return;
+      }
       if (e.key === "Escape") onClose();
       if (e.key === "+" || e.key === "=") setZoom((z) => stepZoom(z, 1));
       if (e.key === "-") setZoom((z) => stepZoom(z, -1));
@@ -121,7 +170,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
       document.body.style.overflow = overflow;
       opener?.focus?.();
     };
-  }, [onClose, toggleFull]);
+  }, [onClose, toggleFull, reading, stopReading, turn, total]);
 
   const download = async () => {
     setSaving(true);
@@ -146,10 +195,9 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
     }
   };
 
-  const total = sizes.length;
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" aria-label={title} className={cn("fixed inset-0 z-50 flex flex-col bg-navy-950", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-steel-700/60 bg-navy-900 px-3 py-2.5 sm:px-4">
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-steel-700/60 bg-navy-900 px-3 py-2.5 sm:px-4", reading && "hidden")}>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{title}</p>
           <p className="font-mono text-xs text-steel-300" aria-live="polite">
@@ -169,7 +217,10 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
             </Button>
           </div>
           {extra}
-          <FullscreenButton active={full.active} supported={full.supported} onToggle={full.toggle} />
+          <Button variant="outline" size="sm" onClick={startReading} disabled={!doc} title="Read one page at a time, full screen (F)">
+            <Icons.book className="size-4" aria-hidden />
+            Reading mode
+          </Button>
           <Button variant="primary" size="sm" onClick={() => void download()} loading={saving} disabled={saving}>
             <Icons.download className="size-4" aria-hidden />
             Download
@@ -187,7 +238,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
         </p>
       ) : null}
 
-      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto bg-navy-950 px-3 py-3" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
+      <div ref={scrollRef} onScroll={onScroll} className={cn("min-h-0 flex-1 overflow-auto bg-navy-950 px-3 py-3", reading && "hidden")} style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
         {problem ? (
           <div className="mx-auto mt-16 max-w-sm space-y-4 text-center">
             <p className="text-base font-bold text-white">{problem}</p>
@@ -217,6 +268,33 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
           </div>
         )}
       </div>
+
+      {reading && doc && sizes.length > 0 ? <ReadingPage doc={doc} sizes={sizes} page={page} total={total} onPrev={() => turn(-1)} onNext={() => turn(1)} onExit={stopReading} /> : null}
+    </div>
+  );
+}
+
+/** One page filling the screen like a book page, with nothing else around it. */
+function ReadingPage({ doc, sizes, page, total, onPrev, onNext, onExit }: { doc: PDFDocumentProxy; sizes: PageSize[]; page: number; total: number; onPrev: () => void; onNext: () => void; onExit: () => void }) {
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const [box, setBox] = React.useState({ w: 0, h: 0 });
+  React.useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const size = sizes[page - 1];
+  const scale = box.w > 0 && box.h > 0 ? Math.min(box.w / size.w, box.h / size.h) : 0;
+  const width = Math.floor(size.w * scale);
+  const height = Math.floor(size.h * scale);
+  return (
+    <div ref={boxRef} className="relative min-h-0 flex-1 bg-black">
+      <div className="flex size-full items-center justify-center">{scale > 0 ? <PdfPage key={page} doc={doc} number={page} width={width} height={height} pdfWidth={size.w} root={boxRef} /> : null}</div>
+      <ReaderOverlay status={`Page ${page} of ${total}`} canPrev={page > 1} canNext={page < total} onPrev={onPrev} onNext={onNext} onExit={onExit} />
     </div>
   );
 }

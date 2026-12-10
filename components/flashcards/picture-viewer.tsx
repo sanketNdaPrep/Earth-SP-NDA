@@ -3,7 +3,9 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
-import { FullscreenButton, useFullscreen } from "@/components/ui/use-fullscreen";
+import { ReaderOverlay } from "@/components/ui/reader-overlay";
+import { useFullscreen } from "@/components/ui/use-fullscreen";
+import { cn } from "@/lib/utils";
 import { DEFAULT_ZOOM, stepZoom } from "@/lib/pdf-view";
 import { downloadPicture, downloadSourcePdf } from "@/components/flashcards/download";
 import { pictureUrl } from "@/components/flashcards/picture-url";
@@ -30,8 +32,29 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const full = useFullscreen(rootRef);
-  const toggleFull = full.toggle;
   const [zoom, setZoom] = React.useState(DEFAULT_ZOOM);
+  const [reading, setReading] = React.useState(false);
+  const wasFull = React.useRef(false);
+  const fullActive = full.active;
+  const fullSupported = full.supported;
+  // Reading mode: one picture at a time, nothing else on screen, and browser full screen where there is one.
+  const startReading = React.useCallback(() => {
+    setZoom(1);
+    setReading(true);
+    if (fullSupported && !document.fullscreenElement) void rootRef.current?.requestFullscreen().catch(() => undefined);
+  }, [fullSupported]);
+  const stopReading = React.useCallback(() => {
+    setReading(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  }, []);
+  React.useEffect(() => {
+    if (fullActive) wasFull.current = true;
+    else if (wasFull.current) {
+      wasFull.current = false;
+      setReading(false);
+    }
+  }, [fullActive]);
+  const toggleFull = reading ? stopReading : startReading;
   const go = React.useCallback(
     (next: number) => {
       setZoom(1);
@@ -84,6 +107,17 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (reading) {
+        if (e.key === "Escape" || e.key === "f" || e.key === "F") stopReading();
+        else if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          go(stepIndex(index, 1, items.length));
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          go(stepIndex(index, -1, items.length));
+        }
+        return;
+      }
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") go(stepIndex(index, 1, items.length));
       if (e.key === "ArrowLeft") go(stepIndex(index, -1, items.length));
@@ -93,14 +127,14 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, items.length, go, onClose, toggleFull]);
+  }, [index, items.length, go, onClose, toggleFull, reading, stopReading]);
 
   if (!item) return null;
   const many = items.length > 1;
 
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" aria-label="Flashcard picture" className="fixed inset-0 z-50 flex flex-col bg-navy-950/95 backdrop-blur-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-steel-700/60 px-4 py-3">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3 border-b border-steel-700/60 px-4 py-3", reading && "hidden")}>
         <div className="min-w-0">
           <p className="truncate font-mono text-xs font-semibold uppercase tracking-wider text-gold-300">{label(item)}</p>
           {many ? <p className="font-mono text-xs text-steel-300">{index + 1} of {items.length}</p> : null}
@@ -117,7 +151,10 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
               <Icons.plus className="size-4" aria-hidden />
             </Button>
           </div>
-          <FullscreenButton active={full.active} supported={full.supported} onToggle={full.toggle} />
+          <Button variant="outline" size="sm" onClick={startReading} title="Read one picture at a time, full screen (F)">
+            <Icons.book className="size-4" aria-hidden />
+            Reading mode
+          </Button>
           {onPdfView ? (
             <Button variant="secondary" size="sm" onClick={onPdfView} loading={pdfBusy} disabled={pdfBusy}>
               <Icons.book className="size-4" aria-hidden />
@@ -149,7 +186,7 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
         </p>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-auto p-4" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
+      <div className={cn("min-h-0 flex-1 overflow-auto p-4", reading && "hidden")} style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
         <div className={zoom <= 1 ? "flex h-full items-center justify-center" : "mx-auto w-max min-w-full"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -162,7 +199,7 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
         </div>
       </div>
 
-      {many ? (
+      {many && !reading ? (
         <div className="flex items-center justify-center gap-3 border-t border-steel-700/60 px-4 py-3">
           <Button variant="outline" onClick={() => go(stepIndex(index, -1, items.length))} aria-label="Previous picture">
             <Icons.arrowLeft className="size-4" aria-hidden />
@@ -172,6 +209,14 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
             Next
             <Icons.arrowRight className="size-4" aria-hidden />
           </Button>
+        </div>
+      ) : null}
+
+      {reading ? (
+        <div className="relative min-h-0 flex-1 bg-black">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={pictureUrl(item.image_path)} alt={item.caption || label(item)} className="size-full object-contain" />
+          <ReaderOverlay status={`${index + 1} of ${items.length}`} canPrev={many} canNext={many} onPrev={() => go(stepIndex(index, -1, items.length))} onNext={() => go(stepIndex(index, 1, items.length))} onExit={stopReading} />
         </div>
       ) : null}
     </div>
