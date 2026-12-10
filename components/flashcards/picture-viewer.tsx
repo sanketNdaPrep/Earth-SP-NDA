@@ -115,7 +115,9 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
         } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
           e.preventDefault();
           go(stepIndex(index, -1, items.length));
-        }
+        } else if (e.key === "+" || e.key === "=") setZoom((z) => stepZoom(Math.max(1, z), 1));
+        else if (e.key === "-") setZoom((z) => Math.max(1, stepZoom(z, -1)));
+        else if (e.key === "0") setZoom(1);
         return;
       }
       if (e.key === "Escape") onClose();
@@ -214,9 +216,30 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
 
       {reading ? (
         <div className="relative min-h-0 flex-1 bg-black">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pictureUrl(item.image_path)} alt={item.caption || label(item)} className="size-full object-contain" />
-          <ReaderOverlay status={`${index + 1} of ${items.length}`} canPrev={many} canNext={many} onPrev={() => go(stepIndex(index, -1, items.length))} onNext={() => go(stepIndex(index, 1, items.length))} onExit={stopReading} />
+          {/* Zoomed in, the picture can be dragged around. */}
+          <div key={index} className="absolute inset-0 overflow-auto" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
+            <div className={zoom <= 1.001 ? "size-full" : "flex min-h-full w-max min-w-full"}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={pictureUrl(item.image_path)}
+                alt={item.caption || label(item)}
+                className={zoom <= 1.001 ? "size-full object-contain" : "m-auto block h-auto max-w-none"}
+                style={zoom <= 1.001 ? undefined : { width: `${zoom * 100}vw` }}
+              />
+            </div>
+          </div>
+          <ReaderOverlay
+            status={`${index + 1} of ${items.length}`}
+            canPrev={many}
+            canNext={many}
+            onPrev={() => go(stepIndex(index, -1, items.length))}
+            onNext={() => go(stepIndex(index, 1, items.length))}
+            onExit={stopReading}
+            zoom={zoom}
+            onZoomIn={() => setZoom((z) => stepZoom(Math.max(1, z), 1))}
+            onZoomOut={() => setZoom((z) => Math.max(1, stepZoom(z, -1)))}
+            onZoomToggle={() => setZoom((z) => (z > 1.001 ? 1 : 2))}
+          />
         </div>
       ) : null}
     </div>

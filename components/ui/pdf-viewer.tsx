@@ -46,6 +46,8 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
   const [saving, setSaving] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState(false);
   const [reading, setReading] = React.useState(false);
+  // Zoom while reading, as a multiple of fitting the whole page on the screen.
+  const [readZoom, setReadZoom] = React.useState(1);
   const wasFull = React.useRef(false);
 
   // Open the PDF.
@@ -110,6 +112,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
 
   // Reading mode: one page at a time, nothing else on screen. It also asks the browser for full screen; leaving full screen leaves reading mode.
   const startReading = React.useCallback(() => {
+    setReadZoom(1);
     setReading(true);
     if (fullSupported && !document.fullscreenElement) void rootRef.current?.requestFullscreen().catch(() => undefined);
   }, [fullSupported]);
@@ -154,7 +157,10 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
         } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
           e.preventDefault();
           turn(-1);
-        } else if (e.key === "Home") setPage(1);
+        } else if (e.key === "+" || e.key === "=") setReadZoom((z) => stepZoom(Math.max(1, z), 1));
+        else if (e.key === "-") setReadZoom((z) => Math.max(1, stepZoom(z, -1)));
+        else if (e.key === "0") setReadZoom(1);
+        else if (e.key === "Home") setPage(1);
         else if (e.key === "End") setPage(total);
         else if (e.key === "f" || e.key === "F") stopReading();
         return;
@@ -269,13 +275,13 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
         )}
       </div>
 
-      {reading && doc && sizes.length > 0 ? <ReadingPage doc={doc} sizes={sizes} page={page} total={total} onPrev={() => turn(-1)} onNext={() => turn(1)} onExit={stopReading} /> : null}
+      {reading && doc && sizes.length > 0 ? <ReadingPage doc={doc} sizes={sizes} page={page} total={total} zoom={readZoom} onZoom={setReadZoom} onPrev={() => turn(-1)} onNext={() => turn(1)} onExit={stopReading} /> : null}
     </div>
   );
 }
 
 /** One page filling the screen like a book page, with nothing else around it. */
-function ReadingPage({ doc, sizes, page, total, onPrev, onNext, onExit }: { doc: PDFDocumentProxy; sizes: PageSize[]; page: number; total: number; onPrev: () => void; onNext: () => void; onExit: () => void }) {
+function ReadingPage({ doc, sizes, page, total, zoom, onZoom, onPrev, onNext, onExit }: { doc: PDFDocumentProxy; sizes: PageSize[]; page: number; total: number; zoom: number; onZoom: (z: number) => void; onPrev: () => void; onNext: () => void; onExit: () => void }) {
   const boxRef = React.useRef<HTMLDivElement>(null);
   const [box, setBox] = React.useState({ w: 0, h: 0 });
   React.useEffect(() => {
@@ -289,12 +295,28 @@ function ReadingPage({ doc, sizes, page, total, onPrev, onNext, onExit }: { doc:
   }, []);
   const size = sizes[page - 1];
   const scale = box.w > 0 && box.h > 0 ? Math.min(box.w / size.w, box.h / size.h) : 0;
-  const width = Math.floor(size.w * scale);
-  const height = Math.floor(size.h * scale);
+  const width = Math.floor(size.w * scale * zoom);
+  const height = Math.floor(size.h * scale * zoom);
   return (
     <div ref={boxRef} className="relative min-h-0 flex-1 bg-black">
-      <div className="flex size-full items-center justify-center">{scale > 0 ? <PdfPage key={page} doc={doc} number={page} width={width} height={height} pdfWidth={size.w} root={boxRef} /> : null}</div>
-      <ReaderOverlay status={`Page ${page} of ${total}`} canPrev={page > 1} canNext={page < total} onPrev={onPrev} onNext={onNext} onExit={onExit} />
+      {/* Zoomed in, the page can be dragged around; a new page starts at the top left. */}
+      <div key={page} className="absolute inset-0 overflow-auto" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
+        <div className="flex min-h-full w-max min-w-full">
+          <div className="m-auto">{scale > 0 ? <PdfPage doc={doc} number={page} width={width} height={height} pdfWidth={size.w} root={boxRef} /> : null}</div>
+        </div>
+      </div>
+      <ReaderOverlay
+        status={`Page ${page} of ${total}`}
+        canPrev={page > 1}
+        canNext={page < total}
+        onPrev={onPrev}
+        onNext={onNext}
+        onExit={onExit}
+        zoom={zoom}
+        onZoomIn={() => onZoom(stepZoom(Math.max(1, zoom), 1))}
+        onZoomOut={() => onZoom(Math.max(1, stepZoom(zoom, -1)))}
+        onZoomToggle={() => onZoom(zoom > 1.001 ? 1 : 2)}
+      />
     </div>
   );
 }
