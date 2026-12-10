@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { ReaderOverlay } from "@/components/ui/reader-overlay";
+import { usePinchZoom } from "@/components/ui/use-pinch-zoom";
 import { useFullscreen } from "@/components/ui/use-fullscreen";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ZOOM, stepZoom } from "@/lib/pdf-view";
@@ -34,6 +35,7 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
   const full = useFullscreen(rootRef);
   const [zoom, setZoom] = React.useState(DEFAULT_ZOOM);
   const [reading, setReading] = React.useState(false);
+  const readBoxRef = React.useRef<HTMLDivElement>(null);
   const wasFull = React.useRef(false);
   const fullActive = full.active;
   const fullSupported = full.supported;
@@ -63,6 +65,7 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
     [onIndex],
   );
   const item = items[index];
+  usePinchZoom(readBoxRef, zoom, setZoom, { min: 1, max: 4, enabled: reading });
   const [saving, setSaving] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
 
@@ -215,10 +218,10 @@ export function PictureViewer({ items, index, label, onIndex, onClose, fileName,
       ) : null}
 
       {reading ? (
-        <div className="relative min-h-0 flex-1 bg-black">
+        <div ref={readBoxRef} className="relative min-h-0 flex-1 bg-black">
           {/* Zoomed in, the picture can be dragged around. */}
-          <div key={index} className="absolute inset-0 overflow-auto" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
-            <div className={zoom <= 1.001 ? "size-full" : "flex min-h-full w-max min-w-full"}>
+          <div key={index} data-pinch-scroll="" className="absolute inset-0 overflow-auto" style={{ touchAction: "pan-x pan-y" }}>
+            <div data-pinch-target="" className={zoom <= 1.001 ? "size-full" : "flex min-h-full w-max min-w-full"}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={pictureUrl(item.image_path)}

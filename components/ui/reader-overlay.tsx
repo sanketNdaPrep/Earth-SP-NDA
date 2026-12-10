@@ -29,6 +29,7 @@ export function ReaderOverlay({ status, canPrev, canNext, onPrev, onNext, onExit
   const [shown, setShown] = React.useState(true);
   const timer = React.useRef<number | null>(null);
   const start = React.useRef<{ x: number; y: number } | null>(null);
+  const multi = React.useRef(false);
 
   const visible = shown || zoomed;
   const wake = React.useCallback(() => {
@@ -50,13 +51,19 @@ export function ReaderOverlay({ status, canPrev, canNext, onPrev, onNext, onExit
       className={`absolute inset-0 z-10 select-none ${zoomed ? "pointer-events-none" : ""}`}
       onPointerMove={wake}
       onTouchStart={(e) => {
+        if (e.touches.length > 1) multi.current = true;
         const t = e.touches[0];
         start.current = { x: t.clientX, y: t.clientY };
       }}
       onTouchEnd={(e) => {
         const from = start.current;
-        start.current = null;
-        if (!from) return;
+        if (e.touches.length === 0) {
+          start.current = null;
+          const wasMulti = multi.current;
+          multi.current = false;
+          if (wasMulti) return;
+        }
+        if (!from || multi.current) return;
         const t = e.changedTouches[0];
         const dx = t.clientX - from.x;
         const dy = t.clientY - from.y;

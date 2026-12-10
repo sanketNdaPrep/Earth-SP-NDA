@@ -5,6 +5,7 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
 import { ReaderOverlay } from "@/components/ui/reader-overlay";
+import { usePinchZoom } from "@/components/ui/use-pinch-zoom";
 import { useFullscreen } from "@/components/ui/use-fullscreen";
 import { cn } from "@/lib/utils";
 import { DEFAULT_ZOOM, pageAtOffset, pageHeightFor, pdfFileName, stepZoom } from "@/lib/pdf-view";
@@ -96,6 +97,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
     return () => observer.disconnect();
   }, [doc]);
 
+  usePinchZoom(scrollRef, zoom, setZoom, { min: 0.6, max: 3, enabled: !reading });
   const pageWidth = Math.round(boxWidth * zoom);
   const heights = React.useMemo(() => sizes.map((s) => pageHeightFor(pageWidth, s.w, s.h)), [sizes, pageWidth]);
 
@@ -244,7 +246,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
         </p>
       ) : null}
 
-      <div ref={scrollRef} onScroll={onScroll} className={cn("min-h-0 flex-1 overflow-auto bg-navy-950 px-3 py-3", reading && "hidden")} style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
+      <div ref={scrollRef} data-pinch-scroll="" onScroll={onScroll} className={cn("min-h-0 flex-1 overflow-auto bg-navy-950 px-3 py-3", reading && "hidden")} style={{ touchAction: "pan-x pan-y" }}>
         {problem ? (
           <div className="mx-auto mt-16 max-w-sm space-y-4 text-center">
             <p className="text-base font-bold text-white">{problem}</p>
@@ -267,7 +269,7 @@ export function PdfViewer({ url, title, onClose, onDownload, extra, className }:
             Opening the PDF...
           </div>
         ) : (
-          <div className="mx-auto flex w-max min-w-full flex-col items-center" style={{ gap: GAP }}>
+          <div data-pinch-target="" className="mx-auto flex w-max min-w-full flex-col items-center" style={{ gap: GAP }}>
             {sizes.map((s, i) => (
               <PdfPage key={i} doc={doc} number={i + 1} width={pageWidth} height={heights[i]} pdfWidth={s.w} root={scrollRef} />
             ))}
@@ -293,6 +295,7 @@ function ReadingPage({ doc, sizes, page, total, zoom, onZoom, onPrev, onNext, on
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  usePinchZoom(boxRef, zoom, onZoom, { min: 1, max: 4 });
   const size = sizes[page - 1];
   const scale = box.w > 0 && box.h > 0 ? Math.min(box.w / size.w, box.h / size.h) : 0;
   const width = Math.floor(size.w * scale * zoom);
@@ -300,8 +303,8 @@ function ReadingPage({ doc, sizes, page, total, zoom, onZoom, onPrev, onNext, on
   return (
     <div ref={boxRef} className="relative min-h-0 flex-1 bg-black">
       {/* Zoomed in, the page can be dragged around; a new page starts at the top left. */}
-      <div key={page} className="absolute inset-0 overflow-auto" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
-        <div className="flex min-h-full w-max min-w-full">
+      <div key={page} data-pinch-scroll="" className="absolute inset-0 overflow-auto" style={{ touchAction: "pan-x pan-y" }}>
+        <div data-pinch-target="" className="flex min-h-full w-max min-w-full">
           <div className="m-auto">{scale > 0 ? <PdfPage doc={doc} number={page} width={width} height={height} pdfWidth={size.w} root={boxRef} /> : null}</div>
         </div>
       </div>
