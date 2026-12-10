@@ -2,10 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { SiteFooter } from "@/components/landing/site-footer";
+import { footerShownOn } from "@/lib/footer-paths";
 
-/** The footer shows on public and student pages. It stays out of the admin area and out of a test being taken. */
+/** The footer shows only on the public pages (home, exams, study material, support). Everywhere else the page has no footer, links or Admin access. */
 export function FooterGate() {
   const path = usePathname() ?? "/";
-  if (path.startsWith("/admin") || path.startsWith("/quiz/") || /^\/quizzes\/[^/]+$/.test(path) || path.startsWith("/dev")) return null;
+  if (!footerShownOn(path)) return null;
   return <SiteFooter />;
 }
