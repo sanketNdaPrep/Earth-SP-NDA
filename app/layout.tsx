@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   title: { default: SITE_TITLE, template: "%s | EARTH SP NDA" },
   description: SITE_DESCRIPTION,
   applicationName: "EARTH SP NDA",
+  // Google Search Console ownership check. Next.js writes this into the page head as the google-site-verification meta tag.
+  verification: { google: "2aHXajfOeaj5ObfY1NHtxtsx2nyaSeWloVfhfrOEiHM" },
   openGraph: {
     type: "website",
     siteName: "EARTH SP NDA",
