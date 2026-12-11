@@ -130,6 +130,9 @@ function dropPageFurniture(items: TextItem[]): TextItem[] {
   const pages = new Set(items.map((i) => i.page)).size;
   if (pages < 3) return items;
   const edge = (i: TextItem) => i.y < i.pageHeight * 0.06 || i.y > i.pageHeight * 0.93;
+  // A question number ("Q28.") is never page furniture. When the first question of a page sits right under a short header,
+  // it lands at the same place on every page, and without this it would be taken for a repeating header and lost.
+  const isQuestionMark = (i: TextItem) => /^Q\.?\s*\d{1,4}\s*[.):\-–]?$/i.test(clean(decodeText(i.str)));
   // Long headers and footers repeat word for word. A short one, such as a page number, also sits at the same place on every page;
   // numbers of an answer that happens to run to the bottom of a page do not.
   const keyOf = (i: TextItem) => {
@@ -138,14 +141,14 @@ function dropPageFurniture(items: TextItem[]): TextItem[] {
   };
   const seen = new Map<string, Set<number>>();
   for (const i of items) {
-    if (!edge(i)) continue;
+    if (!edge(i) || isQuestionMark(i)) continue;
     const key = keyOf(i);
     if (key.startsWith("@") || !clean(decodeText(i.str))) continue;
     if (!seen.has(key)) seen.set(key, new Set());
     seen.get(key)?.add(i.page);
   }
   const repeated = new Set([...seen].filter(([key, set]) => set.size >= Math.max(3, Math.floor(pages * (key.length >= 14 && !key.includes("@") ? 0.25 : 0.4)))).map(([key]) => key));
-  return items.filter((i) => !(edge(i) && repeated.has(keyOf(i))));
+  return items.filter((i) => isQuestionMark(i) || !(edge(i) && repeated.has(keyOf(i))));
 }
 
 // ---------------------------------------------------------------------------------------------
