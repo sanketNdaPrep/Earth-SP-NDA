@@ -20,7 +20,7 @@ import type { PublicQuestion, PublicTest } from "@/lib/mockEngine";
 import { KIND_SHORT, MOCK_COLUMNS, type MockTestRow } from "@/lib/mockTests";
 import { supabase } from "@/lib/supabaseClient";
 
-type Phase = "checking" | "auth" | "missing" | "briefing" | "starting" | "running" | "submitting" | "pausing" | "paused";
+type Phase = "checking" | "auth" | "missing" | "briefing" | "starting" | "running" | "submitting" | "pausing" | "paused" | "offline";
 
 interface Saved {
   answers: Record<string, OptionLetter>;
@@ -89,6 +89,8 @@ export function TestRunner({ testId }: { testId: string }) {
   // Set when this test was paused earlier: the seconds left, shown on the briefing and the paused screen.
   const [pausedSecs, setPausedSecs] = React.useState<number | null>(null);
   const [pauseError, setPauseError] = React.useState<string | null>(null);
+  // Bumped by "Try again" on the connection-failed screen to run the briefing load once more.
+  const [loadTries, setLoadTries] = React.useState(0);
 
   const [answers, setAnswers] = React.useState<Record<string, OptionLetter>>({});
   const [marked, setMarked] = React.useState<Record<string, true>>({});
@@ -109,26 +111,35 @@ export function TestRunner({ testId }: { testId: string }) {
   React.useEffect(() => {
     let active = true;
     (async () => {
-      setStorageOk(storageWorks());
-      const { data: auth } = await supabase.auth.getUser();
-      const result = await supabase.from("mock_tests").select(MOCK_COLUMNS).eq("id", testId).eq("is_published", true).maybeSingle();
-      if (!active) return;
-      if (!result.data) {
-        setPhase("missing");
-        return;
-      }
-      setRow(result.data as unknown as MockTestRow);
-      if (auth?.user) {
-        const paused = (await getPausedTests()).find((p) => p.mockTestId === testId);
+      try {
+        setStorageOk(storageWorks());
+        const { data: auth } = await supabase.auth.getUser();
+        const result = await supabase.from("mock_tests").select(MOCK_COLUMNS).eq("id", testId).eq("is_published", true).maybeSingle();
         if (!active) return;
-        setPausedSecs(paused ? paused.remainingSeconds : null);
+        if (result.error) {
+          setPhase("offline");
+          return;
+        }
+        if (!result.data) {
+          setPhase("missing");
+          return;
+        }
+        setRow(result.data as unknown as MockTestRow);
+        if (auth?.user) {
+          const paused = (await getPausedTests()).find((p) => p.mockTestId === testId);
+          if (!active) return;
+          setPausedSecs(paused ? paused.remainingSeconds : null);
+        }
+        setPhase(auth?.user ? "briefing" : "auth");
+      } catch {
+        // The network dropped: offer a retry instead of an endless spinner.
+        if (active) setPhase("offline");
       }
-      setPhase(auth?.user ? "briefing" : "auth");
     })();
     return () => {
       active = false;
     };
-  }, [testId]);
+  }, [testId, loadTries]);
 
   const total = questions.length;
   const last = total - 1;
@@ -356,6 +367,28 @@ export function TestRunner({ testId }: { testId: string }) {
           Loading the test...
         </p>
       </main>
+    );
+  }
+
+  if (phase === "offline") {
+    return (
+      <Notice
+        title="The test could not be loaded"
+        action={
+          <button
+            type="button"
+            className={primaryButton}
+            onClick={() => {
+              setPhase("checking");
+              setLoadTries((n) => n + 1);
+            }}
+          >
+            Try again
+          </button>
+        }
+      >
+        Check your internet connection and try again. Your answers are not affected.
+      </Notice>
     );
   }
 
