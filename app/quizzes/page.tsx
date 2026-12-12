@@ -145,6 +145,8 @@ export default function QuizzesPage() {
     };
   }, []);
 
+  const [attempt, setAttempt] = React.useState(0);
+
   React.useEffect(() => {
     let active = true;
     Promise.all([
@@ -163,11 +165,17 @@ export default function QuizzesPage() {
       if (failure) setError(failure.message);
       setMocks((mockResult.data ?? []) as MockTest[]);
       setModules((moduleResult.data ?? []) as PracticeModule[]);
+    }).catch(() => {
+      // Network failure: show a retry message instead of loading forever.
+      if (!active) return;
+      setError("The connection failed. Check your internet and try again.");
+      setMocks([]);
+      setModules([]);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const loading = mocks === null || modules === null;
   const nothingAtAll = !loading && mocks.length === 0 && modules.length === 0;
@@ -194,7 +202,19 @@ export default function QuizzesPage() {
 
         {error ? (
           <p role="alert" className="rounded-tile border border-danger-500/40 bg-danger-500/10 p-3 text-xs font-semibold text-danger-400">
-            Some tests could not be loaded: {error}
+            Some tests could not be loaded: {error}{" "}
+            <button
+              type="button"
+              className="ml-2 min-h-11 underline underline-offset-4"
+              onClick={() => {
+                setError(null);
+                setMocks(null);
+                setModules(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Try again
+            </button>
           </p>
         ) : null}
 
