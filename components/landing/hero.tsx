@@ -31,9 +31,9 @@ const BRIEF_TABS = [
 ] as const;
 
 const ENTRIES = [
-  { name: "NDA", full: "National Defence Academy", href: "/exams/nda", image: "/images/badges/nda-circle.png", alt: "A cadet facing the academy building as jets fly past" },
-  { name: "CDS", full: "Combined Defence Services", href: "/exams/cds", image: "/images/badges/cds-circle.png", alt: "Tri-service badge with swords, wings and an anchor" },
-  { name: "AFCAT", full: "Air Force Common Admission Test", href: "/exams/afcat", image: "/images/badges/afcat-circle.png", alt: "A fighter jet on a wet runway at sunset" },
+  { name: "NDA", full: "National Defence Academy", href: "/exams/nda", image: "/images/badges/nda-circle.webp", alt: "A cadet facing the academy building as jets fly past" },
+  { name: "CDS", full: "Combined Defence Services", href: "/exams/cds", image: "/images/badges/cds-circle.webp", alt: "Tri-service badge with swords, wings and an anchor" },
+  { name: "AFCAT", full: "Air Force Common Admission Test", href: "/exams/afcat", image: "/images/badges/afcat-circle.webp", alt: "A fighter jet on a wet runway at sunset" },
 ];
 
 /** How long the headline word and the brief tab stay before changing, in milliseconds. */
@@ -63,17 +63,17 @@ export function Hero() {
       <section className="relative overflow-hidden bg-navy-950">
         {/* Academy building: one picture per theme. On phones it sits at the top at its own shape, whole; from sm up it fills the section. */}
         <div aria-hidden="true" className="hero-art pointer-events-none absolute inset-x-0 top-0 opacity-40 light:hidden">
-          <Image src="/images/hero/academy-bg-dark.png" alt="" fill sizes="100vw" quality={75} className="hero-art-img object-cover" />
+          <Image src="/images/hero/academy-bg-dark.webp" alt="" fill sizes="100vw" quality={75} className="hero-art-img object-cover" />
         </div>
         <div aria-hidden="true" className="hero-art pointer-events-none absolute inset-x-0 top-0 hidden opacity-25 light:block">
-          <Image src="/images/hero/academy-bg-light.png" alt="" fill sizes="100vw" quality={75} className="hero-art-img object-cover" />
+          <Image src="/images/hero/academy-bg-light.webp" alt="" fill sizes="100vw" quality={75} className="hero-art-img object-cover" />
         </div>
         <div aria-hidden="true" className="hero-art pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b from-transparent from-60% to-navy-950 to-100%" />
 
         <div className="relative mx-auto max-w-4xl px-4 pb-12 pt-6 text-center sm:pt-12">
           <div className="relative mx-auto size-16 overflow-hidden rounded-full border-2 border-gold-400 bg-navy-950 shadow-glow">
-            <Image src="/images/hero/crest-dark.png" alt="Tri-Service Crest" fill sizes="64px" priority className="rounded-full object-cover light:hidden" />
-            <Image src="/images/hero/crest-light.png" alt="Tri-Service Crest" fill sizes="64px" className="hidden rounded-full object-cover light:block" />
+            <Image src="/images/hero/crest-dark.webp" alt="Tri-Service Crest" fill sizes="64px" priority className="rounded-full object-cover light:hidden" />
+            <Image src="/images/hero/crest-light.webp" alt="Tri-Service Crest" fill sizes="64px" className="hidden rounded-full object-cover light:block" />
           </div>
 
           <p className="mt-3 font-mono text-xs font-semibold uppercase tracking-widest text-gold-400">Targeting NDA I &amp; II 2027</p>
