@@ -45,7 +45,7 @@ export default function LoginPage() {
           <span>
             Don&apos;t have an account?{" "}
             <Link href="/register" className="font-semibold text-gold-300 underline underline-offset-4">
-              Register Candidate Profile
+              Register Cadet Profile
             </Link>
           </span>
           <Link href="/" className="hover:text-white hover:underline">
